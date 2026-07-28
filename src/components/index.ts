@@ -28,6 +28,7 @@ export { default as ContactCTA } from './sections/ContactCTA'
 
 // Services components
 export { default as ServiceCard, ServiceCategory } from './services/ServiceCard'
+export { default as ServiceGalleryButton } from './services/ServiceGalleryButton'
 export { default as AdditionalServices } from './services/AdditionalServices'
 export { default as PopularPackages } from './services/PopularPackages'
 export { default as ServiceNavigation } from './services/ServiceNavigation'

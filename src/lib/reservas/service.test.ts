@@ -14,11 +14,15 @@ import {
 } from './service'
 import { FechaNoDisponibleError, TransicionInvalidaError } from './errors'
 
+const testYear = new Date().getFullYear() + 1
+const testDate = (month: number, day: number) =>
+  `${testYear}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+
 const input = {
-  fecha: '2026-09-10',
+  fecha: testDate(9, 10),
   clienteNombre: 'Ana López',
   clienteTelefono: '5512345678',
-  tipoEvento: 'Boda',
+  tipoEvento: 'Boda' as const,
 }
 
 beforeEach(async () => {
@@ -29,14 +33,16 @@ describe('crearSolicitud', () => {
   it('crea una reserva en estado SOLICITADA', async () => {
     const r = await crearSolicitud(input)
     expect(r.estado).toBe('SOLICITADA')
-    expect(r.fecha).toBe('2026-09-10')
+    expect(r.fecha).toBe(testDate(9, 10))
     expect(r.clienteNombre).toBe('Ana López')
     expect(r.solicitadaEn).toBeInstanceOf(Date)
   })
 
   it('rechaza una segunda solicitud para la misma fecha', async () => {
     await crearSolicitud(input)
-    await expect(crearSolicitud(input)).rejects.toBeInstanceOf(FechaNoDisponibleError)
+    await expect(crearSolicitud(input)).rejects.toBeInstanceOf(
+      FechaNoDisponibleError
+    )
   })
 })
 
@@ -60,35 +66,58 @@ describe('transiciones de admin', () => {
 
   it('confirmarAnticipo sobre SOLICITADA lanza TransicionInvalidaError', async () => {
     const s = await crearSolicitud(input)
-    await expect(confirmarAnticipo(s.id)).rejects.toBeInstanceOf(TransicionInvalidaError)
+    await expect(confirmarAnticipo(s.id)).rejects.toBeInstanceOf(
+      TransicionInvalidaError
+    )
+  })
+
+  it('confirmarAnticipo rechaza montos negativos o desproporcionados', async () => {
+    const s = await crearSolicitud(input)
+    await autorizar(s.id)
+    expect(() => confirmarAnticipo(s.id, -1)).toThrow(
+      'Monto de anticipo inválido'
+    )
+    expect(() => confirmarAnticipo(s.id, 10_000_001)).toThrow(
+      'Monto de anticipo inválido'
+    )
   })
 
   it('rechazar libera la fecha para una nueva solicitud', async () => {
     const s = await crearSolicitud(input)
     await rechazar(s.id)
-    await expect(crearSolicitud(input)).resolves.toMatchObject({ estado: 'SOLICITADA' })
+    await expect(crearSolicitud(input)).resolves.toMatchObject({
+      estado: 'SOLICITADA',
+    })
   })
 
   it('bloquearFecha ocupa la fecha', async () => {
-    await bloquearFecha('2026-10-01', 'Mantenimiento')
+    await bloquearFecha(testDate(10, 1), 'Mantenimiento')
     await expect(
-      crearSolicitud({ ...input, fecha: '2026-10-01' })
+      crearSolicitud({ ...input, fecha: testDate(10, 1) })
     ).rejects.toBeInstanceOf(FechaNoDisponibleError)
   })
 
   it('crearReservaManual confirmada ocupa la fecha', async () => {
-    const r = await crearReservaManual({ ...input, fecha: '2026-11-01', estado: 'CONFIRMADA' })
+    const r = await crearReservaManual({
+      ...input,
+      fecha: testDate(11, 1),
+      estado: 'CONFIRMADA',
+    })
     expect(r.estado).toBe('CONFIRMADA')
     await expect(
-      crearSolicitud({ ...input, fecha: '2026-11-01' })
+      crearSolicitud({ ...input, fecha: testDate(11, 1) })
     ).rejects.toBeInstanceOf(FechaNoDisponibleError)
   })
 
   it('cancelar libera una reserva confirmada', async () => {
-    const r = await crearReservaManual({ ...input, fecha: '2026-11-02', estado: 'CONFIRMADA' })
+    const r = await crearReservaManual({
+      ...input,
+      fecha: testDate(11, 2),
+      estado: 'CONFIRMADA',
+    })
     await cancelar(r.id)
     await expect(
-      crearSolicitud({ ...input, fecha: '2026-11-02' })
+      crearSolicitud({ ...input, fecha: testDate(11, 2) })
     ).resolves.toMatchObject({ estado: 'SOLICITADA' })
   })
 
@@ -109,22 +138,22 @@ describe('transiciones de admin', () => {
 
 describe('lecturas', () => {
   it('disponibilidadMes marca una fecha CONFIRMADA como reservada', async () => {
-    const s = await crearSolicitud({ ...input, fecha: '2026-09-10' })
+    const s = await crearSolicitud({ ...input, fecha: testDate(9, 10) })
     await autorizar(s.id)
     await confirmarAnticipo(s.id)
-    const dias = await disponibilidadMes(2026, 9)
-    expect(dias).toContainEqual({ fecha: '2026-09-10', estado: 'reservada' })
+    const dias = await disponibilidadMes(testYear, 9)
+    expect(dias).toContainEqual({ fecha: testDate(9, 10), estado: 'reservada' })
   })
 
   it('disponibilidadMes no incluye fechas de otro mes', async () => {
-    await crearSolicitud({ ...input, fecha: '2026-09-10' })
-    const dias = await disponibilidadMes(2026, 10)
+    await crearSolicitud({ ...input, fecha: testDate(9, 10) })
+    const dias = await disponibilidadMes(testYear, 10)
     expect(dias).toHaveLength(0)
   })
 
   it('listarSolicitudesPendientes devuelve solo las SOLICITADA', async () => {
-    await crearSolicitud({ ...input, fecha: '2026-09-11' })
-    const s2 = await crearSolicitud({ ...input, fecha: '2026-09-12' })
+    await crearSolicitud({ ...input, fecha: testDate(9, 11) })
+    const s2 = await crearSolicitud({ ...input, fecha: testDate(9, 12) })
     await autorizar(s2.id)
     const p = await listarSolicitudesPendientes()
     expect(p).toHaveLength(1)
@@ -132,13 +161,13 @@ describe('lecturas', () => {
   })
 
   it('reservasDelMes devuelve todas las del mes (incluido histórico) ordenadas por fecha', async () => {
-    const s1 = await crearSolicitud({ ...input, fecha: '2026-09-20' })
+    const s1 = await crearSolicitud({ ...input, fecha: testDate(9, 20) })
     await rechazar(s1.id) // histórico
-    await crearSolicitud({ ...input, fecha: '2026-09-05' })
-    await crearSolicitud({ ...input, fecha: '2026-10-01' }) // otro mes
-    const delMes = await reservasDelMes(2026, 9)
+    await crearSolicitud({ ...input, fecha: testDate(9, 5) })
+    await crearSolicitud({ ...input, fecha: testDate(10, 1) }) // otro mes
+    const delMes = await reservasDelMes(testYear, 9)
     expect(delMes).toHaveLength(2)
-    expect(delMes.map((r) => r.fecha)).toEqual(['2026-09-05', '2026-09-20'])
-    expect(delMes.some((r) => r.estado === 'RECHAZADA')).toBe(true)
+    expect(delMes.map(r => r.fecha)).toEqual([testDate(9, 5), testDate(9, 20)])
+    expect(delMes.some(r => r.estado === 'RECHAZADA')).toBe(true)
   })
 })

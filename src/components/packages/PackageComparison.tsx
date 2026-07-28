@@ -3,7 +3,8 @@
 import { useState } from 'react'
 import { Check, X, Star, Users, Calculator, ArrowRight } from 'lucide-react'
 import { Card, CardContent, Button } from '@/components'
-import { popularPackages } from '@/lib/services'
+import type { PopularPackage } from '@/lib/services'
+import { usePricing } from '@/components/pricing/PricingProvider'
 import { businessInfo } from '@/lib/brand'
 
 interface PackageComparisonProps {
@@ -15,6 +16,7 @@ export default function PackageComparison({
   onSelectPackage,
   selectedGuestCount = 0,
 }: PackageComparisonProps) {
+  const { packages: popularPackages } = usePricing()
   const [highlightedPackage, setHighlightedPackage] = useState<string | null>(
     null
   )
@@ -27,7 +29,7 @@ export default function PackageComparison({
     })
   }
 
-  const getPackageRecommendation = (pkg: (typeof popularPackages)[0]) => {
+  const getPackageRecommendation = (pkg: PopularPackage) => {
     if (selectedGuestCount === 0) return null
 
     if (selectedGuestCount <= pkg.maxGuests) {
@@ -54,10 +56,7 @@ export default function PackageComparison({
     { id: 'horario', name: 'Hasta las 2:00 AM', icon: '🕐' },
   ]
 
-  const getFeatureStatus = (
-    pkg: (typeof popularPackages)[0],
-    featureId: string
-  ) => {
+  const getFeatureStatus = (pkg: PopularPackage, featureId: string) => {
     // La renta del salón se identifica por prefijo (salon-primer-piso / salon-ambos-pisos)
     if (featureId === 'salon') {
       return pkg.includedServices.some(id => id.startsWith('salon-'))
@@ -79,7 +78,7 @@ export default function PackageComparison({
     return 'not-included'
   }
 
-  const handleWhatsAppInquiry = (pkg: (typeof popularPackages)[0]) => {
+  const handleWhatsAppInquiry = (pkg: PopularPackage) => {
     const message = `¡Hola! Me interesa el ${pkg.name} para mi evento.
 
 Detalles:

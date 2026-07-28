@@ -1,9 +1,15 @@
 import type { Metadata } from 'next'
-import { MainLayout, Section, SectionHeader, Card, CardContent } from '@/components'
+import {
+  MainLayout,
+  Section,
+  SectionHeader,
+  Card,
+  CardContent,
+} from '@/components'
 import { businessInfo } from '@/lib/brand'
 
 export const metadata: Metadata = {
-  title: `Aviso de Privacidad - ${businessInfo.name}`,
+  title: 'Aviso de privacidad',
   description: `Aviso de Privacidad Integral de ${businessInfo.name} conforme a la LFPDPPP: datos que recabamos, finalidades, transferencias y derechos ARCO.`,
   alternates: { canonical: '/privacidad' },
   openGraph: {
@@ -11,6 +17,7 @@ export const metadata: Metadata = {
     description: 'Cómo tratamos tus datos personales en Salón Campeche.',
     url: '/privacidad',
   },
+  robots: { index: false, follow: false },
 }
 
 const lastUpdated = 'julio de 2026'
@@ -44,11 +51,12 @@ const sections: LegalSection[] = [
     title: '3. Cómo recabamos tus datos',
     intro: 'Obtenemos tus datos personales por las siguientes vías:',
     items: [
-      'Directamente, cuando completas los formularios de contacto o cotización de este sitio (que abren una conversación de WhatsApp con la información que escribiste), nos llamas o nos escribes.',
+      'Cuando envías una solicitud de disponibilidad: los datos se almacenan en la base de datos privada del sitio para que el administrador pueda revisar y dar seguimiento a la fecha solicitada.',
+      'Cuando completas los formularios de contacto o cotización: la información se prepara para abrir una conversación de WhatsApp y no se guarda en la base de datos del sitio.',
       'Presencialmente o por mensajería, al momento de solicitar información o formalizar la contratación de un evento.',
     ],
     outro:
-      'Importante: los formularios de este sitio no envían tu información a un servidor propio ni la almacenan en una base de datos automatizada; su función es abrir WhatsApp para que te comuniques con nosotros.',
+      'Las solicitudes de disponibilidad permanecen disponibles en el panel privado de administración hasta que el Responsable aplique la política de conservación y eliminación que se defina para el negocio.',
   },
   {
     title: '4. Finalidades primarias (necesarias)',
@@ -86,7 +94,7 @@ const sections: LegalSection[] = [
   {
     title: '8. Uso de cookies y tecnologías de rastreo',
     intro:
-      'Este sitio no utiliza cookies de rastreo, analítica de terceros ni herramientas de publicidad. Únicamente se emplean los recursos técnicos necesarios para que la página funcione correctamente.',
+      'Este sitio no utiliza cookies de rastreo, analítica de terceros ni herramientas de publicidad. El área privada de administración utiliza una cookie técnica de sesión necesaria para autenticar al administrador.',
   },
   {
     title: '9. Medios para ejercer tus derechos ARCO',
@@ -140,12 +148,12 @@ export default function PrivacyPage() {
           <Card variant='outlined' padding='md'>
             <CardContent>
               <p className='text-gray-400 text-sm'>
-                <strong className='text-accent-3'>Nota (plantilla):</strong> este
-                documento es un modelo elaborado conforme a la Ley Federal de
-                Protección de Datos Personales en Posesión de los Particulares
-                (LFPDPPP). Los campos entre corchetes [ ] requieren tu definición
-                y te recomendamos validarlo con un profesional legal antes de su
-                publicación definitiva.
+                <strong className='text-accent-3'>Nota (plantilla):</strong>{' '}
+                este documento es un modelo elaborado conforme a la Ley Federal
+                de Protección de Datos Personales en Posesión de los
+                Particulares (LFPDPPP). Los campos entre corchetes [ ] requieren
+                tu definición y te recomendamos validarlo con un profesional
+                legal antes de su publicación definitiva.
               </p>
             </CardContent>
           </Card>

@@ -2,6 +2,8 @@ import { ReactNode } from 'react'
 import { Card, CardContent, Button } from '@/components'
 import { Check, Info } from 'lucide-react'
 import type { Service } from '@/types'
+import { serviceGalleryImages } from '@/lib/gallery'
+import ServiceGalleryButton from './ServiceGalleryButton'
 
 interface ServiceCardProps {
   service: Service & {
@@ -20,6 +22,8 @@ export default function ServiceCard({
   selected = false,
   className = '',
 }: ServiceCardProps) {
+  const sampleImages = serviceGalleryImages[service.id] ?? []
+
   const formatPrice = (price: number, unit?: string) => {
     const formattedPrice = price.toLocaleString('es-MX', {
       style: 'currency',
@@ -134,16 +138,23 @@ export default function ServiceCard({
           </div>
         )}
 
-        {/* Botón de acción */}
-        {onSelect && (
-          <Button
-            variant={selected ? 'primary' : 'ghost'}
-            className='w-full mt-auto'
-            onClick={() => onSelect(service.id)}
-          >
-            {selected ? 'Seleccionado ✓' : 'Agregar al Paquete'}
-          </Button>
-        )}
+        {/* Acciones */}
+        <div className='mt-auto space-y-3'>
+          <ServiceGalleryButton
+            serviceName={service.name}
+            images={sampleImages}
+          />
+
+          {onSelect && (
+            <Button
+              variant={selected ? 'primary' : 'ghost'}
+              className='w-full'
+              onClick={() => onSelect(service.id)}
+            >
+              {selected ? 'Seleccionado ✓' : 'Agregar al Paquete'}
+            </Button>
+          )}
+        </div>
       </CardContent>
     </Card>
   )

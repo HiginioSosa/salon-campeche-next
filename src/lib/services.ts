@@ -163,7 +163,7 @@ export const getVenueRecommendation = (
 }
 
 // Paquetes predefinidos populares
-export const popularPackages = [
+export const packageDefinitions = [
   {
     id: 'basico-150',
     name: 'Paquete Básico',
@@ -174,7 +174,6 @@ export const popularPackages = [
       'mesas-sencillas', // 15 mesas
       'meseros', // 3 meseros
     ],
-    basePrice: 8200,
     popular: false,
   },
   {
@@ -189,7 +188,6 @@ export const popularPackages = [
       'adornos-sencillos',
       'meseros', // 3 meseros
     ],
-    basePrice: 14650,
     popular: true,
   },
   {
@@ -206,7 +204,47 @@ export const popularPackages = [
       'trampolin',
       'meseros', // 5 meseros
     ],
-    basePrice: 25150,
     popular: false,
   },
 ]
+
+export interface PopularPackage {
+  id: string
+  name: string
+  description: string
+  maxGuests: number
+  includedServices: string[]
+  basePrice: number
+  popular: boolean
+}
+
+const packageServiceQuantity = (
+  packageId: string,
+  serviceId: string,
+  maxGuests: number
+): number => {
+  if (serviceId === 'mesas-sencillas' || serviceId === 'mesas-vestidas') {
+    return calculateTablesNeeded(maxGuests)
+  }
+  if (serviceId === 'meseros') return packageId === 'premium-250' ? 5 : 3
+  return 1
+}
+
+export function buildPopularPackages(
+  serviceCatalog: Service[] = services
+): PopularPackage[] {
+  return packageDefinitions.map(pkg => ({
+    ...pkg,
+    includedServices: [...pkg.includedServices],
+    basePrice: pkg.includedServices.reduce((total, serviceId) => {
+      const service = serviceCatalog.find(item => item.id === serviceId)
+      if (!service) return total
+      return (
+        total +
+        service.price * packageServiceQuantity(pkg.id, serviceId, pkg.maxGuests)
+      )
+    }, 0),
+  }))
+}
+
+export const popularPackages = buildPopularPackages()

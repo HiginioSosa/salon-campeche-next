@@ -37,7 +37,9 @@ const nextConfig: NextConfig = {
   // avisos importantes (p.ej. el respaldo del correo de nuevas solicitudes).
   compiler: {
     removeConsole:
-      process.env.NODE_ENV === 'production' ? { exclude: ['error', 'warn'] } : false,
+      process.env.NODE_ENV === 'production'
+        ? { exclude: ['error', 'warn'] }
+        : false,
   },
 
   // No exponer la tecnología del servidor
@@ -72,6 +74,14 @@ const nextConfig: NextConfig = {
             value: 'strict-origin-when-cross-origin',
           },
           {
+            key: 'Cross-Origin-Opener-Policy',
+            value: 'same-origin',
+          },
+          {
+            key: 'Cross-Origin-Resource-Policy',
+            value: 'same-origin',
+          },
+          {
             // Fuerza HTTPS en navegadores durante 2 años.
             key: 'Strict-Transport-Security',
             value: 'max-age=63072000; includeSubDomains; preload',
@@ -79,7 +89,8 @@ const nextConfig: NextConfig = {
           {
             // Desactiva APIs del navegador que el sitio no usa.
             key: 'Permissions-Policy',
-            value: 'camera=(), microphone=(), geolocation=(), browsing-topics=()',
+            value:
+              'camera=(), microphone=(), geolocation=(), browsing-topics=()',
           },
           {
             key: 'X-DNS-Prefetch-Control',

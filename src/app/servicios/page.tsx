@@ -1,3 +1,5 @@
+'use client'
+
 import {
   Users,
   Music,
@@ -25,9 +27,10 @@ import {
 import ServiceCard, { ServiceCategory } from '@/components/services/ServiceCard'
 import ServiceNavigation from '@/components/services/ServiceNavigation'
 import { businessInfo } from '@/lib/brand'
-import { services } from '@/lib/services'
+import { usePricing } from '@/components/pricing/PricingProvider'
 
 export default function ServicesPage() {
+  const { services, packages, prices } = usePricing()
   // Organizar servicios por categorías
   const venueServices = services
     .filter(s => s.category === 'venue')
@@ -221,7 +224,7 @@ export default function ServicesPage() {
               <Star className='w-8 h-8 text-accent-3' />
             </div>
             <div className='font-caveat font-bold text-3xl text-accent-3 mb-1'>
-              15+
+              15
             </div>
             <p className='font-raleway text-gray-300 text-sm'>
               Servicios disponibles
@@ -233,10 +236,10 @@ export default function ServicesPage() {
               <Clock className='w-8 h-8 text-accent-3' />
             </div>
             <div className='font-caveat font-bold text-3xl text-accent-3 mb-1'>
-              24/7
+              Directa
             </div>
             <p className='font-raleway text-gray-300 text-sm'>
-              Atención disponible
+              Atención por WhatsApp
             </p>
           </div>
 
@@ -426,7 +429,11 @@ export default function ServicesPage() {
                   </div>
                   <div className='flex items-start space-x-3'>
                     <Clock className='w-4 h-4 text-accent-3 mt-1' />
-                    <p>Horas extras: $250 pesos por hora adicional</p>
+                    <p>
+                      Horas extras: $
+                      {prices['hora-extra'].toLocaleString('es-MX')} pesos por
+                      hora adicional
+                    </p>
                   </div>
                   <div className='flex items-start space-x-3'>
                     <Clock className='w-4 h-4 text-accent-3 mt-1' />
@@ -488,8 +495,11 @@ export default function ServicesPage() {
               💡 <strong>Tip:</strong> Los servicios más populares son:
             </p>
             <p className='font-raleway text-accent-3 text-sm'>
-              Salón + Mesas Vestidas + DJ + Decoración = Paquete Completo desde
-              $14,650
+              Salón + Mesas Vestidas + DJ + Decoración = Paquete Completo desde{' '}
+              $
+              {packages
+                .find(pkg => pkg.id === 'completo-150')
+                ?.basePrice.toLocaleString('es-MX')}
             </p>
           </div>
         </div>

@@ -3,7 +3,8 @@
 import { useState, useEffect, useCallback, useId } from 'react'
 import { Calendar, Users, AlertCircle, CheckCircle } from 'lucide-react'
 import { Card, CardContent } from '@/components'
-import { services, calculateTablesNeeded } from '@/lib/services'
+import { calculateTablesNeeded } from '@/lib/services'
+import { usePricing } from '@/components/pricing/PricingProvider'
 import {
   validateQuoteForm,
   generateSmartRecommendations,
@@ -58,7 +59,12 @@ export default function QuoteCalculator({
   selectedServicesExternal,
   initialValues,
 }: QuoteCalculatorProps) {
+  const { services } = usePricing()
   const quoteId = useId()
+  const simpleTablePrice =
+    services.find(service => service.id === 'mesas-sencillas')?.price ?? 0
+  const dressedTablePrice =
+    services.find(service => service.id === 'mesas-vestidas')?.price ?? 0
 
   const [state, setState] = useState<QuoteCalculatorState>({
     guestCount: initialValues?.guestCount ?? 0,
@@ -226,7 +232,7 @@ export default function QuoteCalculator({
     }
 
     setCurrentQuote(quote)
-  }, [state, validateInputs, quoteId, effectiveSelectedServices]) // Calcular cotización automáticamente cuando cambian los datos
+  }, [state, validateInputs, quoteId, effectiveSelectedServices, services]) // Calcular cotización automáticamente cuando cambian los datos
   useEffect(() => {
     const ready = state.guestCount > 0 && !!state.venueType && !!state.eventType
     const timer = setTimeout(() => {
@@ -396,10 +402,11 @@ export default function QuoteCalculator({
                     Mantel blanco + 10 sillas
                   </p>
                   <p className='text-accent-3 font-raleway font-bold'>
-                    $200 / mesa × {calculateTablesNeeded(state.guestCount)} = $
+                    ${simpleTablePrice.toLocaleString('es-MX')} / mesa ×{' '}
+                    {calculateTablesNeeded(state.guestCount)} = $
                     {(
-                      200 * calculateTablesNeeded(state.guestCount)
-                    ).toLocaleString()}
+                      simpleTablePrice * calculateTablesNeeded(state.guestCount)
+                    ).toLocaleString('es-MX')}
                   </p>
                 </button>
 
@@ -418,10 +425,12 @@ export default function QuoteCalculator({
                     Mantel de color + sillas con funda y moño
                   </p>
                   <p className='text-accent-3 font-raleway font-bold'>
-                    $270 / mesa × {calculateTablesNeeded(state.guestCount)} = $
+                    ${dressedTablePrice.toLocaleString('es-MX')} / mesa ×{' '}
+                    {calculateTablesNeeded(state.guestCount)} = $
                     {(
-                      270 * calculateTablesNeeded(state.guestCount)
-                    ).toLocaleString()}
+                      dressedTablePrice *
+                      calculateTablesNeeded(state.guestCount)
+                    ).toLocaleString('es-MX')}
                   </p>
                 </button>
               </div>

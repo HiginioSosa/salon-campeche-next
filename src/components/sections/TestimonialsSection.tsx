@@ -110,11 +110,11 @@ export default function TestimonialsSection() {
   const currentData = testimonials[currentTestimonial]
 
   return (
-    <Section variant='gradient' size='xl'>
+    <Section id='testimonios' variant='gradient' size='xl'>
       <SectionHeader
-        subtitle='Testimonios Reales'
+        subtitle='Experiencias de clientes'
         title='Lo que dicen nuestros clientes'
-        description='Más de 500 eventos exitosos respaldan la calidad de nuestro servicio'
+        description='Conoce algunas experiencias compartidas sobre distintos tipos de celebración'
       />
 
       <div className='max-w-5xl mx-auto'>
@@ -149,9 +149,9 @@ export default function TestimonialsSection() {
               {/* Información del cliente */}
               <div className='space-y-4'>
                 <div>
-                  <h4 className='font-caveat font-bold text-2xl text-foreground mb-1'>
+                  <p className='font-caveat font-bold text-2xl text-foreground mb-1'>
                     {currentData.name}
-                  </h4>
+                  </p>
                   <p className='text-accent-3 font-raleway font-semibold'>
                     {currentData.eventType} • {currentData.guests} invitados
                   </p>
@@ -230,37 +230,37 @@ export default function TestimonialsSection() {
         <div className='grid grid-cols-2 md:grid-cols-4 gap-6 mt-16'>
           <div className='text-center'>
             <div className='font-caveat font-bold text-4xl md:text-5xl text-accent-3 mb-2'>
-              150+
+              250
             </div>
             <p className='font-raleway text-gray-300 text-sm'>
-              Eventos Realizados
+              Personas de capacidad
             </p>
           </div>
 
           <div className='text-center'>
             <div className='font-caveat font-bold text-4xl md:text-5xl text-accent-3 mb-2'>
-              5.0
+              2
             </div>
             <p className='font-raleway text-gray-300 text-sm'>
-              Calificación Promedio
+              Pisos disponibles
             </p>
           </div>
 
           <div className='text-center'>
             <div className='font-caveat font-bold text-4xl md:text-5xl text-accent-3 mb-2'>
-              98%
+              8
             </div>
             <p className='font-raleway text-gray-300 text-sm'>
-              Clientes Satisfechos
+              Tipos de evento
             </p>
           </div>
 
           <div className='text-center'>
             <div className='font-caveat font-bold text-4xl md:text-5xl text-accent-3 mb-2'>
-              5
+              15
             </div>
             <p className='font-raleway text-gray-300 text-sm'>
-              Años de Experiencia
+              Servicios con muestras
             </p>
           </div>
         </div>
@@ -289,9 +289,9 @@ export default function TestimonialsSection() {
                 </p>
 
                 <div>
-                  <h5 className='font-raleway font-semibold text-foreground text-sm'>
+                  <p className='font-raleway font-semibold text-foreground text-sm'>
                     {testimonial.name}
-                  </h5>
+                  </p>
                   <p className='text-accent-3 font-raleway text-xs'>
                     {testimonial.eventType}
                   </p>

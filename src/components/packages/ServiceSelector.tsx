@@ -12,7 +12,7 @@ import {
   Package,
 } from 'lucide-react'
 import { Card, CardContent, Button } from '@/components'
-import { services } from '@/lib/services'
+import { usePricing } from '@/components/pricing/PricingProvider'
 import type { Service } from '@/types'
 
 interface ServiceSelectorProps {
@@ -28,6 +28,7 @@ export default function ServiceSelector({
   guestCount,
   venueType,
 }: ServiceSelectorProps) {
+  const { services } = usePricing()
   const [activeCategory, setActiveCategory] = useState<string>('entertainment')
 
   const getServiceIcon = (category: string, serviceId: string) => {

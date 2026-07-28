@@ -1,8 +1,11 @@
+'use client'
+
 import { Check, Star, Users, Calendar, ArrowRight } from 'lucide-react'
 import { Card, CardContent, Button } from '@/components'
-import { popularPackages } from '@/lib/services'
+import { usePricing } from '@/components/pricing/PricingProvider'
 
 export default function PopularPackages() {
+  const { packages: popularPackages } = usePricing()
   const formatPrice = (price: number) => {
     return price.toLocaleString('es-MX', {
       style: 'currency',
@@ -36,8 +39,8 @@ export default function PopularPackages() {
           Paquetes Más Populares
         </h2>
         <p className='font-raleway text-gray-300 text-lg max-w-3xl mx-auto leading-relaxed'>
-          Combinaciones probadas que nuestros clientes aman. Ahorra tiempo y
-          dinero con nuestros paquetes prediseñados.
+          Combinaciones prediseñadas para simplificar la planeación y conocer el
+          costo estimado desde el inicio.
         </p>
         <div className='divider'></div>
       </div>
@@ -59,7 +62,7 @@ export default function PopularPackages() {
                 <div className='bg-accent-3 text-background px-6 py-2 rounded-full flex items-center space-x-2 shadow-lg'>
                   <Star className='w-4 h-4 fill-current' />
                   <span className='font-raleway font-bold text-sm'>
-                    MÁS POPULAR
+                    RECOMENDADO
                   </span>
                 </div>
               </div>
@@ -156,7 +159,7 @@ export default function PopularPackages() {
                 <div className='mt-4 text-center'>
                   <div className='bg-accent-3/10 rounded-lg p-3 border border-accent-3/30'>
                     <p className='font-raleway text-accent-3 text-xs font-semibold'>
-                      ⭐ Elegido por el 70% de nuestros clientes
+                      ⭐ Una combinación equilibrada de servicios
                     </p>
                   </div>
                 </div>
@@ -206,11 +209,10 @@ export default function PopularPackages() {
             <span className='text-accent-3 text-2xl'>💰</span>
           </div>
           <h4 className='font-raleway font-semibold text-foreground mb-2'>
-            Ahorro Garantizado
+            Precio Transparente
           </h4>
           <p className='font-raleway text-gray-300 text-sm'>
-            Los paquetes incluyen descuentos especiales comparado con servicios
-            individuales
+            El total se calcula con los precios vigentes de cada servicio
           </p>
         </div>
 
@@ -232,10 +234,10 @@ export default function PopularPackages() {
             <span className='text-accent-3 text-2xl'>🎯</span>
           </div>
           <h4 className='font-raleway font-semibold text-foreground mb-2'>
-            Experiencia Comprobada
+            Combinaciones Listas
           </h4>
           <p className='font-raleway text-gray-300 text-sm'>
-            Combinaciones probadas en cientos de eventos exitosos
+            Servicios compatibles agrupados para facilitar tu elección
           </p>
         </div>
       </div>

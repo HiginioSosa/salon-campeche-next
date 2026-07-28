@@ -23,7 +23,8 @@ import ServiceSelector from '@/components/packages/ServiceSelector'
 import QuoteDisplay from '@/components/packages/QuoteDisplay'
 import TipsPanel from '@/components/packages/TipsPanel'
 import { businessInfo } from '@/lib/brand'
-import { popularPackages, calculateMinimumStaff } from '@/lib/services'
+import { calculateMinimumStaff } from '@/lib/services'
+import { usePricing } from '@/components/pricing/PricingProvider'
 import type { Quote } from '@/types'
 
 type InitialCalcValues = {
@@ -34,6 +35,7 @@ type InitialCalcValues = {
 }
 
 export default function PackagesPage() {
+  const { packages: popularPackages } = usePricing()
   const [currentStep, setCurrentStep] = useState<'intro' | 'calculator'>(
     'intro'
   )
@@ -275,9 +277,9 @@ export default function PackagesPage() {
                 <Calculator className='w-10 h-10 text-accent-3 group-hover:text-background' />
               </div>
 
-              <h3 className='font-caveat font-bold text-2xl lg:text-3xl text-foreground mb-4'>
+              <h2 className='font-caveat font-bold text-2xl lg:text-3xl text-foreground mb-4'>
                 Cotizador Personalizado
-              </h3>
+              </h2>
 
               <p className='font-raleway text-gray-300 text-lg mb-6 leading-relaxed'>
                 Crea un paquete único seleccionando exactamente los servicios
@@ -333,14 +335,13 @@ export default function PackagesPage() {
                 <Sparkles className='w-10 h-10 text-accent-3 group-hover:text-background' />
               </div>
 
-              <h3 className='font-caveat font-bold text-2xl lg:text-3xl text-foreground mb-4'>
+              <h2 className='font-caveat font-bold text-2xl lg:text-3xl text-foreground mb-4'>
                 Paquetes Predefinidos
-              </h3>
+              </h2>
 
               <p className='font-raleway text-gray-300 text-lg mb-6 leading-relaxed'>
-                Selecciona uno de nuestros paquetes más populares, probados en
-                cientos de eventos exitosos. Combinaciones perfectas con
-                descuentos especiales.
+                Selecciona una combinación prediseñada y personalízala según el
+                tamaño y las necesidades de tu evento.
               </p>
 
               <div className='space-y-3 mb-8 text-left'>
@@ -353,7 +354,7 @@ export default function PackagesPage() {
                 <div className='flex items-center space-x-3'>
                   <div className='w-2 h-2 bg-accent-3 rounded-full'></div>
                   <span className='font-raleway text-gray-300 text-sm'>
-                    Precios con descuentos incluidos
+                    Precios vigentes y desglose completo
                   </span>
                 </div>
                 <div className='flex items-center space-x-3'>

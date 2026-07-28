@@ -8,15 +8,18 @@ import ReservaCard from '../ReservaCard'
 import HerramientasAdmin from '../HerramientasAdmin'
 import AgendaMes from '../AgendaMes'
 import { aVista } from '../vista'
+import PriceManager from '../PriceManager'
+import { getAdminPriceCatalog } from '@/lib/pricing'
 
 export default async function AdminPage() {
   const ahora = new Date()
   const anioActual = ahora.getFullYear()
   const mesActual = ahora.getMonth() + 1
-  const [pendientes, activas, delMes] = await Promise.all([
+  const [pendientes, activas, delMes, priceCatalog] = await Promise.all([
     listarSolicitudesPendientes(),
     listarActivasFuturas(),
     reservasDelMes(anioActual, mesActual),
+    getAdminPriceCatalog(),
   ])
 
   return (
@@ -43,11 +46,18 @@ export default async function AdminPage() {
           </Card>
         ) : (
           <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
-            {pendientes.map((r) => (
+            {pendientes.map(r => (
               <ReservaCard key={r.id} r={aVista(r)} />
             ))}
           </div>
         )}
+      </section>
+
+      <section aria-labelledby='admin-prices-title'>
+        <h2 id='admin-prices-title' className='sr-only'>
+          Administración de precios
+        </h2>
+        <PriceManager items={priceCatalog} />
       </section>
 
       {/* Herramientas */}
@@ -73,7 +83,7 @@ export default async function AdminPage() {
           </Card>
         ) : (
           <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
-            {activas.map((r) => (
+            {activas.map(r => (
               <ReservaCard key={r.id} r={aVista(r)} />
             ))}
           </div>

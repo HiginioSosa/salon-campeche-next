@@ -2,9 +2,9 @@ import type { Metadata } from 'next'
 import { businessInfo } from '@/lib/brand'
 
 export const metadata: Metadata = {
-  title: `Cotizador de Paquetes Interactivo - ${businessInfo.name}`,
+  title: 'Cotizador de paquetes',
   description:
-    'Cotiza tu evento personalizado con nuestro sistema interactivo. Combina servicios, obtén precios instantáneos y descarga tu cotización en PDF. Paquetes desde $8,200 pesos.',
+    'Cotiza tu evento personalizado con nuestro sistema interactivo. Combina servicios, obtén precios actualizados y descarga tu cotización en PDF.',
   keywords: [
     'cotizador eventos',
     'paquetes salon de fiestas',
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     canonical: '/paquetes',
   },
   openGraph: {
-    title: `Cotizador Interactivo - Paquetes desde $8,200 - ${businessInfo.name}`,
+    title: `Cotizador Interactivo para Eventos - ${businessInfo.name}`,
     description:
       'Crea el paquete perfecto para tu evento. Sistema inteligente de cotización con recomendaciones automáticas y descarga de PDF.',
     url: '/paquetes',

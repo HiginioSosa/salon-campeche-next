@@ -57,7 +57,9 @@ export default async function AvailabilityPage() {
               <CardContent>
                 <div className='flex items-center space-x-3 mb-4'>
                   <Clock className='w-6 h-6 text-accent-3' />
-                  <h3 className='font-raleway font-bold text-foreground'>Proceso</h3>
+                  <h3 className='font-raleway font-bold text-foreground'>
+                    Proceso
+                  </h3>
                 </div>
                 <div className='space-y-3 text-sm font-raleway text-gray-300'>
                   {[
@@ -86,11 +88,25 @@ export default async function AvailabilityPage() {
                   </h3>
                 </div>
                 <div className='space-y-3 text-sm font-raleway text-gray-300'>
-                  <p>• <strong>Anticipo:</strong> 50% del total para apartar la fecha.</p>
-                  <p>• <strong>Pago final:</strong> hasta un día antes del evento.</p>
-                  <p>• <strong>Apartado temporal:</strong> se libera si no se cubre el anticipo en el plazo acordado.</p>
-                  <p>• <strong>Cancelación:</strong> políticas flexibles según anticipación.</p>
-                  <p>• <strong>Acceso:</strong> desde la hora que necesites.</p>
+                  <p>
+                    • <strong>Anticipo:</strong> 50% del total para apartar la
+                    fecha.
+                  </p>
+                  <p>
+                    • <strong>Pago final:</strong> hasta un día antes del
+                    evento.
+                  </p>
+                  <p>
+                    • <strong>Apartado temporal:</strong> se libera si no se
+                    cubre el anticipo en el plazo acordado.
+                  </p>
+                  <p>
+                    • <strong>Cancelación:</strong> consulta las condiciones
+                    vigentes antes de contratar.
+                  </p>
+                  <p>
+                    • <strong>Acceso:</strong> desde la hora que necesites.
+                  </p>
                 </div>
               </CardContent>
             </Card>
@@ -108,7 +124,12 @@ export default async function AvailabilityPage() {
             Escríbenos o llámanos y te ayudamos a apartar la fecha perfecta.
           </p>
           <div className='flex flex-col sm:flex-row gap-4 justify-center'>
-            <Button href={wa} external size='lg' icon={<MessageCircle className='w-5 h-5' />}>
+            <Button
+              href={wa}
+              external
+              size='lg'
+              icon={<MessageCircle className='w-5 h-5' />}
+            >
               Reservar por WhatsApp
             </Button>
             <Button

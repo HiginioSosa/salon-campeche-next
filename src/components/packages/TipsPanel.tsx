@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { Lightbulb, X, ChevronLeft, ChevronRight } from 'lucide-react'
 import { Card, CardContent } from '@/components'
+import { usePricing } from '@/components/pricing/PricingProvider'
 
 const tips = [
   {
@@ -72,6 +73,7 @@ export default function TipsPanel({
   isVisible = true,
   onClose,
 }: TipsPanelProps) {
+  const { prices } = usePricing()
   const [currentTip, setCurrentTip] = useState(0)
   const [isMinimized, setIsMinimized] = useState(false)
 
@@ -96,9 +98,16 @@ export default function TipsPanel({
   if (!isVisible) return null
 
   const tip = tips[currentTip]
+  const visibleTip =
+    tip.id === 5
+      ? {
+          ...tip,
+          content: `Las mesas vestidas cuestan $${prices['mesas-vestidas'].toLocaleString('es-MX')} por mesa y las sencillas $${prices['mesas-sencillas'].toLocaleString('es-MX')}.`,
+        }
+      : tip
 
   return (
-    <div className='fixed bottom-4 left-4 z-30 max-w-sm'>
+    <div className='fixed bottom-4 left-4 z-30 hidden max-w-sm lg:block'>
       <Card variant='glass' className='border-accent-3/30'>
         <CardContent className='p-4'>
           {!isMinimized ? (
@@ -111,10 +120,10 @@ export default function TipsPanel({
                   </div>
                   <div>
                     <h4 className='font-raleway font-semibold text-foreground text-sm'>
-                      Tip #{tip.id}
+                      Tip #{visibleTip.id}
                     </h4>
                     <p className='font-raleway text-accent-3 text-xs capitalize'>
-                      {tip.category}
+                      {visibleTip.category}
                     </p>
                   </div>
                 </div>
@@ -142,10 +151,10 @@ export default function TipsPanel({
               {/* Contenido del tip */}
               <div className='mb-4'>
                 <h5 className='font-raleway font-semibold text-foreground text-sm mb-2'>
-                  {tip.title}
+                  {visibleTip.title}
                 </h5>
                 <p className='font-raleway text-gray-300 text-xs leading-relaxed'>
-                  {tip.content}
+                  {visibleTip.content}
                 </p>
               </div>
 

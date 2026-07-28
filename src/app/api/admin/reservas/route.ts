@@ -12,7 +12,14 @@ export async function GET(req: NextRequest) {
   }
   const anio = Number(req.nextUrl.searchParams.get('anio'))
   const mes = Number(req.nextUrl.searchParams.get('mes'))
-  if (!anio || !mes || mes < 1 || mes > 12) {
+  if (
+    !Number.isInteger(anio) ||
+    !Number.isInteger(mes) ||
+    anio < 2000 ||
+    anio > 2100 ||
+    mes < 1 ||
+    mes > 12
+  ) {
     return NextResponse.json([], { status: 400 })
   }
   const reservas = await reservasDelMes(anio, mes)

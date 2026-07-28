@@ -20,11 +20,13 @@ async function main() {
     update: { passwordHash },
     create: { email, passwordHash },
   })
+  // eslint-disable-next-line no-console
   console.log('Admin sembrado:', email)
 }
 
 main()
-  .catch((e) => {
+  .catch(e => {
+    // eslint-disable-next-line no-console
     console.error(e)
     process.exit(1)
   })

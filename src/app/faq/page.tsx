@@ -25,8 +25,9 @@ import {
   CardContent,
 } from '@/components'
 import { businessInfo } from '@/lib/brand'
+import { usePricing } from '@/components/pricing/PricingProvider'
 
-const faqs = [
+const baseFaqs = [
   // Capacidad y distribución
   {
     id: 1,
@@ -88,7 +89,7 @@ const faqs = [
     category: 'policies',
     question: '¿Cuál es la política de cancelación?',
     answer:
-      'Manejamos políticas flexibles según el tiempo de anticipación. Te recomendamos contactarnos directamente para conocer las condiciones específicas según tu fecha de evento.',
+      'Las condiciones de cancelación, reprogramación y reembolso se establecen por escrito al contratar. Contáctanos para revisar las condiciones aplicables a tu fecha.',
   },
   {
     id: 9,
@@ -175,50 +176,108 @@ const categories = [
     id: 'all',
     name: 'Todas',
     icon: <HelpCircle className='w-5 h-5' />,
-    count: faqs.length,
+    count: baseFaqs.length,
   },
   {
     id: 'capacity',
     name: 'Capacidad',
     icon: <Users className='w-5 h-5' />,
-    count: faqs.filter(f => f.category === 'capacity').length,
+    count: baseFaqs.filter(f => f.category === 'capacity').length,
   },
   {
     id: 'services',
     name: 'Servicios',
     icon: <CheckCircle className='w-5 h-5' />,
-    count: faqs.filter(f => f.category === 'services').length,
+    count: baseFaqs.filter(f => f.category === 'services').length,
   },
   {
     id: 'policies',
     name: 'Políticas',
     icon: <AlertTriangle className='w-5 h-5' />,
-    count: faqs.filter(f => f.category === 'policies').length,
+    count: baseFaqs.filter(f => f.category === 'policies').length,
   },
   {
     id: 'schedule',
     name: 'Horarios',
     icon: <Clock className='w-5 h-5' />,
-    count: faqs.filter(f => f.category === 'schedule').length,
+    count: baseFaqs.filter(f => f.category === 'schedule').length,
   },
   {
     id: 'equipment',
     name: 'Equipamiento',
     icon: <DollarSign className='w-5 h-5' />,
-    count: faqs.filter(f => f.category === 'equipment').length,
+    count: baseFaqs.filter(f => f.category === 'equipment').length,
   },
   {
     id: 'food',
     name: 'Comida y Bebida',
     icon: <Calendar className='w-5 h-5' />,
-    count: faqs.filter(f => f.category === 'food').length,
+    count: baseFaqs.filter(f => f.category === 'food').length,
   },
 ]
 
 export default function FAQPage() {
+  const { prices } = usePricing()
   const [openFAQ, setOpenFAQ] = useState<number | null>(1)
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [searchTerm, setSearchTerm] = useState('')
+  const faqs = baseFaqs.map(faq => {
+    if (faq.id === 3) {
+      return {
+        ...faq,
+        answer: `Sí. El primer piso es perfecto para eventos de hasta 150 personas y tiene un costo de $${prices['salon-primer-piso'].toLocaleString('es-MX')} pesos. Es ideal para celebraciones más íntimas.`,
+      }
+    }
+    if (faq.id === 5) {
+      return {
+        ...faq,
+        answer: `La decoración no está incluida en la renta básica, pero ofrecemos opciones desde $${prices['adornos-sencillos'].toLocaleString('es-MX')} pesos (sencilla) hasta $${prices['adornos-con-luz'].toLocaleString('es-MX')} pesos (con luces). También puedes traer tu propia decoración.`,
+      }
+    }
+    if (faq.id === 6) {
+      return {
+        ...faq,
+        answer: `Tienes total flexibilidad. Puedes traer tu propio DJ/música o contratar nuestro servicio profesional de DJ con sonido y luces por $${prices['dj-sonido'].toLocaleString('es-MX')} pesos (5 horas).`,
+      }
+    }
+    if (faq.id === 7) {
+      return {
+        ...faq,
+        answer: `No es obligatorio, pero lo recomendamos especialmente para eventos de más de 100 personas. Ofrecemos personal capacitado a $${prices.meseros.toLocaleString('es-MX')} pesos por mesero, con un mínimo de 3 por evento.`,
+      }
+    }
+    if (faq.id === 11 || faq.id === 13) {
+      return {
+        ...faq,
+        answer: `Los eventos pueden durar hasta las 2:00 AM. Cada hora adicional tiene un costo de $${prices['hora-extra'].toLocaleString('es-MX')} pesos; te recomendamos confirmarla al contratar.`,
+      }
+    }
+    if (faq.id === 14) {
+      return {
+        ...faq,
+        answer: `Tenemos mesas circulares y rectangulares para 10 personas. Las mesas sencillas cuestan $${prices['mesas-sencillas'].toLocaleString('es-MX')} por mesa y las vestidas $${prices['mesas-vestidas'].toLocaleString('es-MX')} por mesa.`,
+      }
+    }
+    if (faq.id === 15) {
+      return {
+        ...faq,
+        answer: `Sí, ofrecemos equipo de sonido profesional, luces y DJ por $${prices['dj-sonido'].toLocaleString('es-MX')} pesos durante 5 horas. También puedes traer tu propio equipo.`,
+      }
+    }
+    if (faq.id === 16) {
+      return {
+        ...faq,
+        answer: `Sí, ofrecemos vajilla completa —vaso, platos para 3 tiempos y cubiertos— a $${prices.vajilla.toLocaleString('es-MX')} pesos por persona.`,
+      }
+    }
+    if (faq.id === 18) {
+      return {
+        ...faq,
+        answer: `Ofrecemos Corona/Victoria a $${prices['cerveza-corona'].toLocaleString('es-MX')} por cartón, Indio/Tecate a $${prices['cerveza-indio'].toLocaleString('es-MX')} y XX Lager a $${prices['cerveza-xx'].toLocaleString('es-MX')}.`,
+      }
+    }
+    return faq
+  })
 
   const toggleFAQ = (id: number) => {
     setOpenFAQ(openFAQ === id ? null : id)
@@ -282,18 +341,16 @@ export default function FAQPage() {
           </div>
           <div className='text-center p-4 bg-background/50 rounded-xl backdrop-blur-sm'>
             <div className='font-caveat font-bold text-3xl text-accent-3 mb-2'>
-              24/7
+              Directo
             </div>
-            <p className='font-raleway text-gray-300 text-sm'>
-              Soporte WhatsApp
-            </p>
+            <p className='font-raleway text-gray-300 text-sm'>Canal WhatsApp</p>
           </div>
           <div className='text-center p-4 bg-background/50 rounded-xl backdrop-blur-sm'>
             <div className='font-caveat font-bold text-3xl text-accent-3 mb-2'>
-              &lt;15min
+              Personal
             </div>
             <p className='font-raleway text-gray-300 text-sm'>
-              Tiempo de Respuesta
+              Tipo de Atención
             </p>
           </div>
         </div>
@@ -302,7 +359,12 @@ export default function FAQPage() {
         <div className='max-w-2xl mx-auto'>
           <div className='relative'>
             <HelpCircle className='absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400' />
+            <label htmlFor='faq-search' className='sr-only'>
+              Buscar preguntas frecuentes
+            </label>
             <input
+              id='faq-search'
+              name='faqSearch'
               type='text'
               placeholder='Busca tu pregunta aquí...'
               value={searchTerm}
@@ -339,7 +401,8 @@ export default function FAQPage() {
                       </p>
                       <button
                         onClick={() => toggleFAQ(faq.id)}
-                        className='text-accent-3 hover:text-accent-2 font-raleway text-xs mt-2 transition-colors duration-200'
+                        className='mt-2 inline-flex min-h-11 items-center text-xs font-raleway text-accent-3 transition-colors duration-200 hover:text-accent-2'
+                        aria-expanded={openFAQ === faq.id}
                       >
                         Ver respuesta completa →
                       </button>
@@ -485,7 +548,7 @@ export default function FAQPage() {
                   WhatsApp
                 </h3>
                 <p className='font-raleway text-gray-300 text-sm mb-4'>
-                  Respuesta inmediata las 24 horas
+                  Escríbenos y te responderemos tan pronto como sea posible
                 </p>
                 <Button
                   href={`https://wa.me/52${businessInfo.contact.whatsapp.replace(/\D/g, '')}`}

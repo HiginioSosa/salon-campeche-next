@@ -228,16 +228,6 @@ export const validateEventDate = (
     }
   }
 
-  // Verificar si es un día de la semana recomendado
-  const dayOfWeek = eventDate.getDay()
-  if (dayOfWeek === 1 || dayOfWeek === 2) {
-    // Lunes o Martes
-    return {
-      isValid: true,
-      message: 'Los lunes y martes tienen descuentos especiales',
-    }
-  }
-
   return { isValid: true }
 }
 

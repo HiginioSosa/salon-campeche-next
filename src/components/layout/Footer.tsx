@@ -1,34 +1,38 @@
+'use client'
+
 import Link from 'next/link'
 import { MapPin, Phone, Mail, Clock } from 'lucide-react'
 import { businessInfo } from '@/lib/brand'
 import Image from 'next/image'
 import { Facebook, Instagram } from '../ui/Icons'
+import { usePricing } from '@/components/pricing/PricingProvider'
 
 const footerNavigation = {
   servicios: [
     { name: 'Renta de Salón', href: '/servicios#salon' },
-    { name: 'DJ y Sonido', href: '/servicios#dj' },
+    { name: 'DJ y Sonido', href: '/servicios#entretenimiento' },
     { name: 'Decoración', href: '/servicios#decoracion' },
-    { name: 'Mesa de Dulces', href: '/servicios#mesa-dulces' },
-    { name: 'Juegos Infantiles', href: '/servicios#juegos' },
+    { name: 'Mesa de Dulces', href: '/servicios#decoracion' },
+    { name: 'Juegos Infantiles', href: '/servicios#entretenimiento' },
   ],
   informacion: [
-    { name: 'Acerca de Nosotros', href: '/contacto#nosotros' },
+    { name: 'Acerca de Nosotros', href: '/contacto' },
     { name: 'Galería de Eventos', href: '/galeria' },
     { name: 'Testimonios', href: '/#testimonios' },
     { name: 'Preguntas Frecuentes', href: '/faq' },
     { name: 'Política de Privacidad', href: '/privacidad' },
   ],
   eventos: [
-    { name: 'Bodas', href: '/servicios#bodas' },
-    { name: 'XV Años', href: '/servicios#xv-anos' },
-    { name: 'Cumpleaños', href: '/servicios#cumpleanos' },
-    { name: 'Eventos Corporativos', href: '/servicios#corporativos' },
-    { name: 'Baby Shower', href: '/servicios#baby-shower' },
+    { name: 'Bodas', href: '/galeria' },
+    { name: 'XV Años', href: '/galeria' },
+    { name: 'Cumpleaños', href: '/galeria' },
+    { name: 'Eventos Corporativos', href: '/galeria' },
+    { name: 'Baby Shower', href: '/galeria' },
   ],
 }
 
 export default function Footer() {
+  const { prices } = usePricing()
   const currentYear = new Date().getFullYear()
 
   return (
@@ -46,7 +50,7 @@ export default function Footer() {
                   alt='Salón Campeche'
                   width={144}
                   height={144}
-                  className='h-32 w-auto lg:h-36'
+                  className='h-32 w-32 lg:h-36 lg:w-36'
                 />
               </div>
 
@@ -69,26 +73,33 @@ export default function Footer() {
               </div>
 
               {/* Social Media */}
-              <div className='flex space-x-4'>
-                <a
-                  href={businessInfo.contact.social.facebookUrl}
-                  target='_blank'
-                  rel='noopener noreferrer'
-                  className='w-10 h-10 bg-gray-800 hover:bg-accent-3 rounded-lg flex items-center justify-center transition-all duration-300 group'
-                  aria-label='Facebook'
-                >
-                  <Facebook className='w-5 h-5 text-gray-300 group-hover:text-background' />
-                </a>
-                <a
-                  href={businessInfo.contact.social.instagramUrl}
-                  target='_blank'
-                  rel='noopener noreferrer'
-                  className='w-10 h-10 bg-gray-800 hover:bg-accent-3 rounded-lg flex items-center justify-center transition-all duration-300 group'
-                  aria-label='Instagram'
-                >
-                  <Instagram className='w-5 h-5 text-gray-300 group-hover:text-background' />
-                </a>
-              </div>
+              {(businessInfo.contact.social.facebookUrl ||
+                businessInfo.contact.social.instagramUrl) && (
+                <div className='flex space-x-4'>
+                  {businessInfo.contact.social.facebookUrl && (
+                    <a
+                      href={businessInfo.contact.social.facebookUrl}
+                      target='_blank'
+                      rel='noopener noreferrer'
+                      className='w-10 h-10 bg-gray-800 hover:bg-accent-3 rounded-lg flex items-center justify-center transition-all duration-300 group'
+                      aria-label='Facebook'
+                    >
+                      <Facebook className='w-5 h-5 text-gray-300 group-hover:text-background' />
+                    </a>
+                  )}
+                  {businessInfo.contact.social.instagramUrl && (
+                    <a
+                      href={businessInfo.contact.social.instagramUrl}
+                      target='_blank'
+                      rel='noopener noreferrer'
+                      className='w-10 h-10 bg-gray-800 hover:bg-accent-3 rounded-lg flex items-center justify-center transition-all duration-300 group'
+                      aria-label='Instagram'
+                    >
+                      <Instagram className='w-5 h-5 text-gray-300 group-hover:text-background' />
+                    </a>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Servicios */}
@@ -171,7 +182,10 @@ export default function Footer() {
                   <Clock className='w-5 h-5 text-accent-3 mt-0.5 shrink-0' />
                   <div className='text-gray-300 font-raleway text-sm'>
                     <p>Eventos hasta las 2:00 AM</p>
-                    <p>Horas extras: $250/hora</p>
+                    <p>
+                      Horas extras: $
+                      {prices['hora-extra'].toLocaleString('es-MX')}/hora
+                    </p>
                   </div>
                 </div>
               </div>

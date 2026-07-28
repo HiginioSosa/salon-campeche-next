@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { businessInfo } from '@/lib/brand'
 
 export const metadata: Metadata = {
-  title: `Disponibilidad de Fechas - ${businessInfo.name}`,
+  title: 'Disponibilidad de fechas',
   description:
     'Consulta la disponibilidad de fechas para tu evento en nuestro calendario actualizado. Verifica fechas libres para bodas, XV años, cumpleaños y eventos sociales en tiempo real.',
   keywords: [

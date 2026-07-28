@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { Plus, Minus, Info, HelpCircle } from 'lucide-react'
 import { Card, CardContent, Button } from '@/components'
+import { usePricing } from '@/components/pricing/PricingProvider'
 
 interface AdditionalService {
   id: string
@@ -193,6 +194,7 @@ const additionalServices: AdditionalService[] = [
 ]
 
 export default function AdditionalServices() {
+  const { prices } = usePricing()
   const [selectedServices, setSelectedServices] = useState<string[]>([])
   const [expandedService, setExpandedService] = useState<string | null>(null)
 
@@ -236,7 +238,8 @@ export default function AdditionalServices() {
     } else if (service.pricing === 'custom') {
       return 'Personalizado'
     } else if (service.pricing === 'hourly' && service.basePrice) {
-      return `$${service.basePrice.toLocaleString()} / ${service.unit}`
+      const price = prices[service.id] ?? service.basePrice
+      return `$${price.toLocaleString()} / ${service.unit}`
     }
     return 'Consultar'
   }
@@ -290,11 +293,14 @@ export default function AdditionalServices() {
                     </div>
 
                     <button
+                      type='button'
                       onClick={() => toggleExpanded(service.id)}
-                      className='text-accent-3 hover:text-accent-2 transition-colors duration-200 ml-4'
-                      aria-label='Ver más información'
+                      className='ml-4 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-accent-3 transition-colors duration-200 hover:bg-accent-3/10 hover:text-accent-2 focus:outline-none focus:ring-2 focus:ring-accent-3'
+                      aria-label={`${expandedService === service.id ? 'Ocultar' : 'Ver más'} información sobre ${service.name}`}
+                      aria-expanded={expandedService === service.id}
+                      aria-controls={`additional-service-${service.id}`}
                     >
-                      <Info className='w-5 h-5' />
+                      <Info className='w-5 h-5' aria-hidden='true' />
                     </button>
                   </div>
 
@@ -317,7 +323,10 @@ export default function AdditionalServices() {
 
                   {/* Información expandida */}
                   {expandedService === service.id && service.examples && (
-                    <div className='mb-4 p-3 bg-gray-900/30 rounded-lg'>
+                    <div
+                      id={`additional-service-${service.id}`}
+                      className='mb-4 p-3 bg-gray-900/30 rounded-lg'
+                    >
                       <h5 className='font-raleway font-semibold text-foreground text-sm mb-2'>
                         Incluye:
                       </h5>
@@ -346,6 +355,12 @@ export default function AdditionalServices() {
                     }
                     className='w-full'
                     onClick={() => toggleService(service.id)}
+                    aria-pressed={selectedServices.includes(service.id)}
+                    aria-label={`${
+                      selectedServices.includes(service.id)
+                        ? 'Remover de la cotización'
+                        : 'Agregar a la cotización'
+                    }: ${service.name}`}
                     icon={
                       selectedServices.includes(service.id) ? (
                         <Minus className='w-4 h-4' />
@@ -370,7 +385,7 @@ export default function AdditionalServices() {
         <div className='sticky bottom-4 z-40'>
           <Card variant='elevated' className='bg-accent-3 border-accent-3'>
             <CardContent className='py-4'>
-              <div className='flex items-center justify-between'>
+              <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
                 <div>
                   <h4 className='font-raleway font-bold text-background mb-1'>
                     Servicios Adicionales Seleccionados
@@ -381,18 +396,19 @@ export default function AdditionalServices() {
                     {selectedServices.length > 1 ? 's' : ''} para cotización
                   </p>
                 </div>
-                <div className='flex items-center space-x-3'>
+                <div className='flex flex-col gap-2 sm:flex-row sm:items-center sm:space-x-3'>
                   <Button
                     variant='ghost'
                     size='sm'
                     onClick={() => setSelectedServices([])}
-                    className='text-background hover:bg-background/20'
+                    className='w-full text-background hover:bg-background/20 sm:w-auto'
                   >
                     Limpiar
                   </Button>
                   <Button
+                    href='/contacto'
                     size='sm'
-                    className='bg-background text-accent-3 hover:bg-gray-100'
+                    className='w-full bg-background text-accent-3 hover:bg-gray-100 sm:w-auto'
                   >
                     Solicitar Cotización
                   </Button>

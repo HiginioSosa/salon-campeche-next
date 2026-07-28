@@ -10,7 +10,10 @@ export async function verificarCredenciales(
   email: string,
   password: string
 ): Promise<UsuarioAdmin | null> {
-  const user = await prisma.usuarioAdmin.findUnique({ where: { email } })
+  const normalizedEmail = email.trim().toLocaleLowerCase('es-MX')
+  const user = await prisma.usuarioAdmin.findUnique({
+    where: { email: normalizedEmail },
+  })
   if (!user) return null
   const ok = await bcrypt.compare(password, user.passwordHash)
   return ok ? user : null

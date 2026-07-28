@@ -41,9 +41,10 @@ export const businessInfo = {
     social: {
       facebook: '@Salon Campeche',
       instagram: 'Salon Campeche',
-      // URLs de perfil. TODO: reemplazar por los enlaces reales del negocio.
-      facebookUrl: 'https://facebook.com/SalonCampeche',
-      instagramUrl: 'https://instagram.com/saloncampeche',
+      // Si no se configuran URLs verificadas, el sitio no muestra enlaces
+      // sociales para evitar enviar a los usuarios a perfiles equivocados.
+      facebookUrl: process.env.NEXT_PUBLIC_FACEBOOK_URL?.trim() || null,
+      instagramUrl: process.env.NEXT_PUBLIC_INSTAGRAM_URL?.trim() || null,
     },
   },
 

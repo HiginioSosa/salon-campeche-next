@@ -1,6 +1,10 @@
 import { Prisma, type Reserva } from '@prisma/client'
 import { prisma } from '@/lib/db'
-import { solicitudSchema, type SolicitudInput } from './validators'
+import {
+  fechaEventoSchema,
+  solicitudSchema,
+  type SolicitudInput,
+} from './validators'
 import { FechaNoDisponibleError, TransicionInvalidaError } from './errors'
 import {
   puedeTransicionar,
@@ -10,9 +14,13 @@ import {
   type EstadoPublico,
 } from './estados'
 
-const DIAS_APARTADO = Number(process.env.DIAS_APARTADO ?? 5)
-
-const FECHA_REGEX = /^\d{4}-\d{2}-\d{2}$/
+const diasApartadoConfigurados = Number(process.env.DIAS_APARTADO ?? 5)
+const DIAS_APARTADO =
+  Number.isInteger(diasApartadoConfigurados) &&
+  diasApartadoConfigurados >= 1 &&
+  diasApartadoConfigurados <= 30
+    ? diasApartadoConfigurados
+    : 5
 
 function esFechaDuplicada(e: unknown): boolean {
   return e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002'
@@ -63,10 +71,16 @@ async function transicionar(
   if (!puedeTransicionar(actual.estado as EstadoReserva, hacia)) {
     throw new TransicionInvalidaError(actual.estado, hacia)
   }
-  return prisma.reserva.update({ where: { id }, data: { estado: hacia, ...extra } })
+  return prisma.reserva.update({
+    where: { id },
+    data: { estado: hacia, ...extra },
+  })
 }
 
-export function autorizar(id: string, opts?: { diasApartado?: number }): Promise<Reserva> {
+export function autorizar(
+  id: string,
+  opts?: { diasApartado?: number }
+): Promise<Reserva> {
   const dias = opts?.diasApartado ?? DIAS_APARTADO
   const expiraEn = new Date()
   expiraEn.setDate(expiraEn.getDate() + dias)
@@ -78,7 +92,16 @@ export function rechazar(id: string): Promise<Reserva> {
   return transicionar(id, 'RECHAZADA')
 }
 
-export function confirmarAnticipo(id: string, monto?: number): Promise<Reserva> {
+export function confirmarAnticipo(
+  id: string,
+  monto?: number
+): Promise<Reserva> {
+  if (
+    monto != null &&
+    (!Number.isInteger(monto) || monto < 0 || monto > 10_000_000)
+  ) {
+    throw new Error('Monto de anticipo inválido')
+  }
   return transicionar(id, 'CONFIRMADA', {
     anticipoRecibidoEn: new Date(),
     confirmadaEn: new Date(),
@@ -94,12 +117,14 @@ export async function bloquearFecha(
   fecha: string,
   notasInternas?: string
 ): Promise<Reserva> {
-  if (!FECHA_REGEX.test(fecha)) throw new Error('Fecha inválida')
-  await liberarExpiradaDeFecha(fecha)
+  const fechaValidada = fechaEventoSchema.parse(fecha)
+  if ((notasInternas?.length ?? 0) > 500)
+    throw new Error('Notas demasiado largas')
+  await liberarExpiradaDeFecha(fechaValidada)
   try {
     return await prisma.reserva.create({
       data: {
-        fecha,
+        fecha: fechaValidada,
         estado: 'BLOQUEADA',
         clienteNombre: '(Bloqueo interno)',
         clienteTelefono: '',
@@ -163,8 +188,11 @@ export async function disponibilidadMes(
   })
   const ahora = new Date()
   return reservas
-    .map((r) => ({ fecha: r.fecha, estado: estadoPublico(r.estado, r.expiraEn, ahora) }))
-    .filter((d) => d.estado !== 'disponible')
+    .map(r => ({
+      fecha: r.fecha,
+      estado: estadoPublico(r.estado, r.expiraEn, ahora),
+    }))
+    .filter(d => d.estado !== 'disponible')
 }
 
 /** Solicitudes pendientes de revisión (bandeja del panel). */

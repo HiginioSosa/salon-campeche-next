@@ -9,8 +9,8 @@ import ContactCTA from '@/components/sections/ContactCTA'
 import { businessInfo } from '@/lib/brand'
 
 export const metadata: Metadata = {
-  title: `${businessInfo.name} - ${businessInfo.slogan}`,
-  description: `${businessInfo.description} Salón para bodas, XV años, cumpleaños y eventos sociales en ${businessInfo.contact.address.city}, ${businessInfo.contact.address.state}. Capacidad hasta ${businessInfo.capacity.bothFloors} personas.`,
+  title: { absolute: `${businessInfo.name} - ${businessInfo.slogan}` },
+  description: `Salón para bodas, XV años, cumpleaños y eventos sociales en ${businessInfo.contact.address.city}. Capacidad para hasta ${businessInfo.capacity.bothFloors} personas.`,
   keywords: [
     'salon de fiestas ixtapaluca',
     'eventos sociales estado de mexico',

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import {
   ChevronUp,
   ChevronDown,
@@ -28,6 +28,7 @@ export default function QuoteSummary({
   isVisible = true,
 }: QuoteSummaryProps) {
   const [isExpanded, setIsExpanded] = useState(false)
+  const detailsId = useId()
 
   if (!quote || !isVisible) {
     return null
@@ -59,13 +60,17 @@ ${quote.notes ? `Notas adicionales: ${quote.notes}` : ''}
   }
 
   return (
-    <div className='fixed bottom-4 right-4 z-40 max-w-sm w-full'>
+    <div className='fixed bottom-20 left-4 right-4 z-40 w-auto lg:bottom-24 lg:left-auto lg:right-20 lg:max-w-sm'>
       <Card variant='elevated' className='shadow-2xl border-accent-3/50'>
         <CardContent className='p-4'>
           {/* Header colapsible */}
-          <div
-            className='flex items-center justify-between cursor-pointer'
+          <button
+            type='button'
+            className='flex w-full items-center justify-between text-left'
             onClick={() => setIsExpanded(!isExpanded)}
+            aria-expanded={isExpanded}
+            aria-controls={detailsId}
+            aria-label={`${isExpanded ? 'Ocultar' : 'Mostrar'} resumen de la cotización`}
           >
             <div className='flex items-center space-x-3'>
               <div className='w-10 h-10 bg-accent-3/20 rounded-full flex items-center justify-center'>
@@ -81,18 +86,18 @@ ${quote.notes ? `Notas adicionales: ${quote.notes}` : ''}
               </div>
             </div>
 
-            <button className='text-gray-400 hover:text-accent-3 transition-colors duration-200'>
+            <span className='text-gray-400 transition-colors duration-200 group-hover:text-accent-3'>
               {isExpanded ? (
-                <ChevronDown className='w-5 h-5' />
+                <ChevronDown className='w-5 h-5' aria-hidden='true' />
               ) : (
-                <ChevronUp className='w-5 h-5' />
+                <ChevronUp className='w-5 h-5' aria-hidden='true' />
               )}
-            </button>
-          </div>
+            </span>
+          </button>
 
           {/* Contenido expandido */}
           {isExpanded && (
-            <div className='mt-4 space-y-4 animate-slide-down'>
+            <div id={detailsId} className='mt-4 space-y-4 animate-slide-down'>
               {/* Información básica */}
               <div className='grid grid-cols-2 gap-3 text-xs'>
                 <div className='flex items-center space-x-2'>

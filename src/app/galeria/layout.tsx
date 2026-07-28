@@ -2,32 +2,32 @@ import type { Metadata } from 'next'
 import { businessInfo } from '@/lib/brand'
 
 export const metadata: Metadata = {
-  title: `Galería de Eventos - ${businessInfo.name}`,
+  title: 'Galería de inspiración',
   description:
-    'Explora más de 500 eventos realizados: bodas, XV años, cumpleaños, baby showers y más celebraciones inolvidables en nuestro elegante salón de fiestas en Ixtapaluca.',
+    'Explora 80 imágenes de inspiración para bodas, XV años, cumpleaños y otros eventos, creadas con base en los espacios de nuestro salón.',
   keywords: [
     'galeria eventos salon campeche',
     'fotos bodas ixtapaluca',
     'eventos xv años estado mexico',
     'galeria salon de fiestas',
-    'eventos realizados campeche',
+    'inspiracion eventos campeche',
     'fotos celebraciones ixtapaluca',
     'salon fiestas galeria',
     'eventos sociales fotos',
   ],
   openGraph: {
-    title: `Galería de 500+ Eventos - ${businessInfo.name}`,
+    title: `Galería de inspiración - ${businessInfo.name}`,
     description:
-      'Inspírate con nuestra galería de eventos realizados. Bodas, XV años, cumpleaños y más celebraciones únicas e inolvidables.',
+      'Descubre 80 imágenes de referencia para ocho tipos de eventos y visualiza distintas posibilidades de montaje en nuestros espacios.',
     url: '/galeria',
     locale: 'es_MX',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: `Galería de Eventos - ${businessInfo.name}`,
+    title: `Galería de inspiración - ${businessInfo.name}`,
     description:
-      'Más de 500 eventos realizados. Inspírate con bodas, XV años, cumpleaños y celebraciones únicas.',
+      'Inspírate con 80 imágenes de referencia para bodas, XV años, cumpleaños y otras celebraciones.',
   },
   alternates: {
     canonical: '/galeria',

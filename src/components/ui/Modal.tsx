@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
 
 interface ModalProps {
   isOpen: boolean
@@ -31,6 +32,11 @@ export default function Modal({
 }: ModalProps) {
   const overlayRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
+  const onCloseRef = useRef(onClose)
+
+  useEffect(() => {
+    onCloseRef.current = onClose
+  }, [onClose])
 
   useEffect(() => {
     if (!isOpen) return
@@ -40,14 +46,13 @@ export default function Modal({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.stopPropagation()
-        onClose()
+        onCloseRef.current()
         return
       }
       if (e.key !== 'Tab') return
 
-      const focusables = contentRef.current?.querySelectorAll<HTMLElement>(
-        FOCUSABLE
-      )
+      const focusables =
+        contentRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE)
       if (!focusables || focusables.length === 0) return
       const first = focusables[0]
       const last = focusables[focusables.length - 1]
@@ -73,25 +78,30 @@ export default function Modal({
       document.body.style.overflow = previousOverflow
       previouslyFocused?.focus?.()
     }
-  }, [isOpen, onClose])
+  }, [isOpen])
 
-  if (!isOpen) return null
+  if (!isOpen || typeof document === 'undefined') return null
 
-  return (
+  return createPortal(
     <div
       ref={overlayRef}
-      className='fixed inset-0 bg-background/90 backdrop-blur-sm z-50 flex items-center justify-center p-4'
+      className='fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-background/90 p-4 backdrop-blur-sm'
       role='dialog'
       aria-modal='true'
       aria-labelledby={labelledBy}
       aria-label={ariaLabel}
       onMouseDown={e => {
-        if (e.target === overlayRef.current) onClose()
+        if (e.target === overlayRef.current) onCloseRef.current()
       }}
     >
-      <div ref={contentRef} tabIndex={-1} className={`outline-none ${className}`}>
+      <div
+        ref={contentRef}
+        tabIndex={-1}
+        className={`my-auto outline-none ${className}`}
+      >
         {children}
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }

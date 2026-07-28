@@ -311,7 +311,7 @@ export default function ContactCTA() {
                         {businessInfo.contact.whatsapp}
                       </p>
                       <p className='text-green-400 text-xs'>
-                        Respuesta inmediata
+                        Atención por WhatsApp
                       </p>
                     </div>
                   </a>
@@ -366,7 +366,7 @@ export default function ContactCTA() {
                   {[
                     {
                       icon: <Clock className='w-4 h-4' />,
-                      text: 'Respuesta inmediata por WhatsApp',
+                      text: 'Atención directa por WhatsApp',
                     },
                     {
                       icon: <MapPin className='w-4 h-4' />,
@@ -374,11 +374,11 @@ export default function ContactCTA() {
                     },
                     {
                       icon: <CheckCircle className='w-4 h-4' />,
-                      text: '5 años de experiencia comprobada',
+                      text: 'Servicios personalizables para cada evento',
                     },
                     {
                       icon: <Phone className='w-4 h-4' />,
-                      text: 'Atención personalizada garantizada',
+                      text: 'Atención directa y personalizada',
                     },
                   ].map((item, index) => (
                     <div key={index} className='flex items-center space-x-3'>
@@ -402,7 +402,11 @@ export default function ContactCTA() {
                 Ver Disponibilidad
               </Button>
 
-              <Button href='/paquetes' variant='ghost' className='flex-1 w-full'>
+              <Button
+                href='/paquetes'
+                variant='ghost'
+                className='flex-1 w-full'
+              >
                 Cotizador Online
               </Button>
             </div>

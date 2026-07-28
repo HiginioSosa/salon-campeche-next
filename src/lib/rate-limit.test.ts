@@ -37,4 +37,11 @@ describe('rate-limit', () => {
     const despues = t0 + 15 * 60 * 1000 + 1
     expect(estaBloqueado(clave, despues)).toBe(false)
   })
+
+  it('normaliza espacios y mayúsculas para evitar claves equivalentes', () => {
+    const t0 = 1000
+    for (let i = 0; i < 5; i++) registrarFallo('  ADMIN@X.COM ', t0)
+    expect(estaBloqueado('admin@x.com', t0)).toBe(true)
+    limpiarIntentos('Admin@X.com')
+  })
 })

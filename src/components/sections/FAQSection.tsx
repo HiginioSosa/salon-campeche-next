@@ -3,8 +3,9 @@
 import { useState } from 'react'
 import { ChevronDown, HelpCircle, Clock, MapPin } from 'lucide-react'
 import { Section, SectionHeader, Card, CardContent, Button } from '@/components'
+import { usePricing } from '@/components/pricing/PricingProvider'
 
-const faqs = [
+const baseFaqs = [
   {
     id: 1,
     category: 'general',
@@ -38,7 +39,7 @@ const faqs = [
     category: 'policies',
     question: '¿Cuál es la política de cancelación?',
     answer:
-      'Entendemos que los planes pueden cambiar. Manejamos políticas flexibles según el tiempo de anticipación. Para conocer los detalles específicos de cancelación y reembolsos, contáctanos directamente.',
+      'Las condiciones de cancelación, reprogramación y reembolso se establecen por escrito al contratar. Contáctanos para revisar las condiciones aplicables a tu fecha.',
   },
   {
     id: 6,
@@ -50,7 +51,23 @@ const faqs = [
 ]
 
 export default function FAQSection() {
+  const { prices } = usePricing()
   const [openFAQ, setOpenFAQ] = useState<number | null>(1)
+  const faqs = baseFaqs.map(faq => {
+    if (faq.id === 4) {
+      return {
+        ...faq,
+        answer: `Si tu evento necesita extenderse más allá de las 2:00 AM, el costo de horas extras es de $${prices['hora-extra'].toLocaleString('es-MX')} pesos por hora adicional. Te recomendamos confirmarlo al contratar.`,
+      }
+    }
+    if (faq.id === 6) {
+      return {
+        ...faq,
+        answer: `¡Tienes total flexibilidad! Puedes traer tu propio DJ o contratar nuestro servicio profesional de DJ con sonido y luces por $${prices['dj-sonido'].toLocaleString('es-MX')} pesos (5 horas).`,
+      }
+    }
+    return faq
+  })
 
   const toggleFAQ = (id: number) => {
     setOpenFAQ(openFAQ === id ? null : id)

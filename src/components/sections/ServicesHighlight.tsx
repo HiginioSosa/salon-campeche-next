@@ -1,7 +1,10 @@
+'use client'
+
 import { Music, Sparkles, Baby, Utensils, Camera, Users } from 'lucide-react'
 import { Section, SectionHeader, Card, CardContent, Button } from '@/components'
+import { usePricing } from '@/components/pricing/PricingProvider'
 
-const services = [
+const serviceHighlights = [
   {
     icon: <Users className='w-8 h-8' />,
     title: 'Renta del Salón',
@@ -11,7 +14,8 @@ const services = [
       'Ambos pisos: 250 personas',
       'Estacionamiento gratuito',
     ],
-    price: 'Desde $4,000',
+    priceId: 'salon-primer-piso',
+    pricePrefix: 'Desde ',
     href: '/servicios#salon',
   },
   {
@@ -23,15 +27,17 @@ const services = [
       'Luces de ambiente',
       'Música personalizada',
     ],
-    price: '$2,700',
-    href: '/servicios#dj',
+    priceId: 'dj-sonido',
+    pricePrefix: '',
+    href: '/servicios#entretenimiento',
   },
   {
     icon: <Sparkles className='w-8 h-8' />,
     title: 'Decoración',
     description: 'Adornos elegantes para hacer tu evento único y memorable',
     features: ['Arco de globos', 'Torres decorativas', 'Iluminación especial'],
-    price: 'Desde $2,700',
+    priceId: 'adornos-sencillos',
+    pricePrefix: 'Desde ',
     href: '/servicios#decoracion',
   },
   {
@@ -43,8 +49,9 @@ const services = [
       'Dulces variados',
       'Decoración temática',
     ],
-    price: 'Desde $3,500',
-    href: '/servicios#mesa-dulces',
+    priceId: 'mesa-dulces',
+    pricePrefix: 'Desde ',
+    href: '/servicios#decoracion',
   },
   {
     icon: <Baby className='w-8 h-8' />,
@@ -55,8 +62,9 @@ const services = [
       'Trampolín grande',
       'Supervisión incluida',
     ],
-    price: 'Desde $1,000',
-    href: '/servicios#juegos',
+    priceId: 'trampolin',
+    pricePrefix: 'Desde ',
+    href: '/servicios#entretenimiento',
   },
   {
     icon: <Camera className='w-8 h-8' />,
@@ -67,12 +75,19 @@ const services = [
       'Vajilla completa',
       'Bebidas disponibles',
     ],
-    price: 'Variable',
+    priceId: '',
+    pricePrefix: '',
     href: '/servicios#adicionales',
   },
 ]
 
 export default function ServicesHighlight() {
+  const { prices } = usePricing()
+  const formatPrice = (priceId: string, prefix: string) =>
+    priceId
+      ? `${prefix}$${prices[priceId].toLocaleString('es-MX')}`
+      : 'Variable'
+
   return (
     <Section variant='dark' size='xl'>
       <SectionHeader
@@ -82,7 +97,7 @@ export default function ServicesHighlight() {
       />
 
       <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8'>
-        {services.map(service => (
+        {serviceHighlights.map(service => (
           <Card key={service.title} hover className='group'>
             <CardContent className='h-full flex flex-col'>
               {/* Icono y título */}
@@ -95,7 +110,7 @@ export default function ServicesHighlight() {
                     {service.title}
                   </h3>
                   <p className='text-accent-2 font-raleway font-semibold text-lg'>
-                    {service.price}
+                    {formatPrice(service.priceId, service.pricePrefix)}
                   </p>
                 </div>
               </div>

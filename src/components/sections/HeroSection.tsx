@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import Image from 'next/image'
-import { Play, Pause, Calendar, Users, Star } from 'lucide-react'
+import { Play, Pause, Calendar, Users, Building2, Clock } from 'lucide-react'
 import { Button } from '@/components'
 import { businessInfo } from '@/lib/brand'
 
@@ -49,8 +49,8 @@ export default function HeroSection() {
       <div className='absolute inset-0'>
         {/* Imagen de fondo real del salón */}
         <Image
-          src='/images/hero_bg.png'
-          alt='Salón Campeche'
+          src='/images/gallery/events/bodas/boda-02-montaje-elegante.webp'
+          alt='Montaje elegante en el interior de Salón Campeche'
           fill
           sizes='100vw'
           priority
@@ -117,7 +117,7 @@ export default function HeroSection() {
             {/* Título principal animado */}
             <div className='space-y-4'>
               <h1 className='font-caveat font-bold text-4xl md:text-6xl lg:text-7xl text-foreground leading-tight'>
-                <span className='block'>{slides[currentSlide].title}</span>
+                <span className='block'>{slides[currentSlide].title} </span>
                 <span className='block gradient-text'>
                   {slides[currentSlide].subtitle}
                 </span>
@@ -140,20 +140,18 @@ export default function HeroSection() {
 
               <div className='bg-gray-900/50 rounded-lg px-4 py-3 backdrop-blur-sm'>
                 <div className='flex items-center justify-center space-x-2 text-accent-3'>
-                  <Star className='w-5 h-5' />
-                  <span className='font-raleway font-bold text-lg'>5.0</span>
+                  <Building2 className='w-5 h-5' />
+                  <span className='font-raleway font-bold text-lg'>2</span>
                 </div>
-                <p className='text-gray-300 text-sm font-raleway'>
-                  Calificación
-                </p>
+                <p className='text-gray-300 text-sm font-raleway'>Pisos</p>
               </div>
 
               <div className='bg-gray-900/50 rounded-lg px-4 py-3 backdrop-blur-sm'>
                 <div className='flex items-center justify-center space-x-2 text-accent-3'>
-                  <Calendar className='w-5 h-5' />
-                  <span className='font-raleway font-bold text-lg'>150+</span>
+                  <Clock className='w-5 h-5' />
+                  <span className='font-raleway font-bold text-lg'>2 AM</span>
                 </div>
-                <p className='text-gray-300 text-sm font-raleway'>Eventos</p>
+                <p className='text-gray-300 text-sm font-raleway'>Horario</p>
               </div>
             </div>
 
@@ -204,7 +202,7 @@ export default function HeroSection() {
                       alt='Salón Campeche'
                       width={256}
                       height={256}
-                      className='h-48 w-auto lg:h-64'
+                      className='h-auto w-48 lg:w-64'
                       priority
                     />
                   </div>
@@ -233,7 +231,7 @@ export default function HeroSection() {
                 <div className='bg-gray-900/30 rounded-lg p-4 backdrop-blur-sm border border-gray-700'>
                   <div className='text-accent-3 text-2xl mb-2'>🎊</div>
                   <p className='text-gray-300 font-raleway text-sm'>
-                    Decoración Incluida
+                    Decoración Opcional
                   </p>
                 </div>
 

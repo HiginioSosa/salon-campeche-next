@@ -1,9 +1,9 @@
 'use client'
 
 import { useState } from 'react'
-import { jsPDF } from 'jspdf'
 import type { Quote } from '@/types'
 import { businessInfo } from '@/lib/brand'
+import { usePricing } from '@/components/pricing/PricingProvider'
 
 interface PDFGeneratorProps {
   quote: Quote
@@ -11,13 +11,16 @@ interface PDFGeneratorProps {
   clientName?: string
   /** Notas a incluir en el PDF (tienen prioridad sobre quote.notes) */
   notes?: string
+  extraHourPrice?: number
 }
 
 export const generateQuotePDF = async ({
   quote,
   eventType,
   clientName = 'Cliente',
+  extraHourPrice = 250,
 }: PDFGeneratorProps) => {
+  const { jsPDF } = await import('jspdf')
   const doc = new jsPDF()
 
   // Configuración de fuentes y colores
@@ -159,7 +162,15 @@ export const generateQuotePDF = async ({
 
   addColoredText('Concepto', 22, yPosition + 6, '#ffffff', 10, 'bold')
   addColoredText('Cant.', 130, yPosition + 6, '#ffffff', 10, 'bold', 'right')
-  addColoredText('Precio Unit.', 162, yPosition + 6, '#ffffff', 10, 'bold', 'right')
+  addColoredText(
+    'Precio Unit.',
+    162,
+    yPosition + 6,
+    '#ffffff',
+    10,
+    'bold',
+    'right'
+  )
   addColoredText('Total', 188, yPosition + 6, '#ffffff', 10, 'bold', 'right')
 
   yPosition += 12
@@ -183,7 +194,15 @@ export const generateQuotePDF = async ({
       doc.setFillColor(236, 132, 47)
       doc.rect(20, yPosition, 170, 8, 'F')
       addColoredText('Concepto', 22, yPosition + 6, '#ffffff', 10, 'bold')
-      addColoredText('Cant.', 130, yPosition + 6, '#ffffff', 10, 'bold', 'right')
+      addColoredText(
+        'Cant.',
+        130,
+        yPosition + 6,
+        '#ffffff',
+        10,
+        'bold',
+        'right'
+      )
       addColoredText(
         'Precio Unit.',
         162,
@@ -193,7 +212,15 @@ export const generateQuotePDF = async ({
         'bold',
         'right'
       )
-      addColoredText('Total', 188, yPosition + 6, '#ffffff', 10, 'bold', 'right')
+      addColoredText(
+        'Total',
+        188,
+        yPosition + 6,
+        '#ffffff',
+        10,
+        'bold',
+        'right'
+      )
       yPosition += 12
     }
 
@@ -383,7 +410,7 @@ export const generateQuotePDF = async ({
     '• Anticipo del 50% requerido para reservar la fecha',
     '• El 50% restante se paga hasta un día antes del evento',
     '• Eventos pueden durar hasta las 2:00 AM del día siguiente',
-    '• Horas extras tienen un costo de $250 pesos por hora',
+    `• Horas extras tienen un costo de $${extraHourPrice.toLocaleString('es-MX')} pesos por hora`,
     '• Acceso al salón desde la hora que se necesite',
     '• Incluye estacionamiento gratuito en la calle',
     '• Precios válidos por 30 días a partir de la fecha de cotización',
@@ -432,14 +459,19 @@ export default function PDFGenerator({
   clientName,
   notes,
 }: PDFGeneratorProps) {
+  const { prices } = usePricing()
   const [isGenerating, setIsGenerating] = useState(false)
 
   const handleGeneratePDF = async () => {
     setIsGenerating(true)
     try {
-      const quoteWithNotes =
-        notes !== undefined ? { ...quote, notes } : quote
-      await generateQuotePDF({ quote: quoteWithNotes, eventType, clientName })
+      const quoteWithNotes = notes !== undefined ? { ...quote, notes } : quote
+      await generateQuotePDF({
+        quote: quoteWithNotes,
+        eventType,
+        clientName,
+        extraHourPrice: prices['hora-extra'],
+      })
     } finally {
       setIsGenerating(false)
     }

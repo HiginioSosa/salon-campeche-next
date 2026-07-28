@@ -5,6 +5,7 @@ import { auth } from '@/lib/auth'
 import * as svc from '@/lib/reservas/service'
 import { FechaNoDisponibleError } from '@/lib/reservas/errors'
 import type { SolicitudInput } from '@/lib/reservas/validators'
+import { fechaEventoSchema } from '@/lib/reservas/validators'
 
 export type ResultadoAccion = { ok: true } | { ok: false; error: string }
 
@@ -43,7 +44,11 @@ export async function bloquearAction(
 ): Promise<ResultadoAccion> {
   await requireAdmin()
   try {
-    await svc.bloquearFecha(fecha, notas)
+    const parsedDate = fechaEventoSchema.safeParse(fecha)
+    if (!parsedDate.success || (notas?.length ?? 0) > 500) {
+      return { ok: false, error: 'Revisa la fecha y el motivo.' }
+    }
+    await svc.bloquearFecha(parsedDate.data, notas?.trim() || undefined)
     revalidatePath('/admin')
     return { ok: true }
   } catch (e) {

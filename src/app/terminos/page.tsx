@@ -1,16 +1,25 @@
 import type { Metadata } from 'next'
-import { MainLayout, Section, SectionHeader, Card, CardContent } from '@/components'
+import {
+  MainLayout,
+  Section,
+  SectionHeader,
+  Card,
+  CardContent,
+} from '@/components'
 import { businessInfo } from '@/lib/brand'
+import { getPricingSnapshot } from '@/lib/pricing'
 
 export const metadata: Metadata = {
-  title: `Términos y Condiciones - ${businessInfo.name}`,
+  title: 'Términos y condiciones',
   description: `Términos y condiciones de contratación de ${businessInfo.name}: reservación, anticipo, depósito en garantía, cancelaciones, horarios, aforo y responsabilidades.`,
   alternates: { canonical: '/terminos' },
   openGraph: {
     title: `Términos y Condiciones - ${businessInfo.name}`,
-    description: 'Condiciones de uso del sitio y de contratación de Salón Campeche.',
+    description:
+      'Condiciones de uso del sitio y de contratación de Salón Campeche.',
     url: '/terminos',
   },
+  robots: { index: false, follow: false },
 }
 
 const lastUpdated = 'julio de 2026'
@@ -135,7 +144,17 @@ const sections: LegalSection[] = [
   },
 ]
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  const { prices } = await getPricingSnapshot()
+  const dynamicSections = sections.map(section =>
+    section.title.startsWith('8.')
+      ? {
+          ...section,
+          intro: `Los Eventos podrán desarrollarse hasta las 2:00 AM del día siguiente. Cada hora adicional tendrá un costo de $${prices['hora-extra'].toLocaleString('es-MX')} MXN y deberá autorizarse por el Salón. El horario de acceso para montaje, decoración o preparación se acordará al contratar.`,
+        }
+      : section
+  )
+
   return (
     <MainLayout whatsAppMessage='¡Hola! Tengo una duda sobre sus términos y condiciones.'>
       <Section variant='gradient' size='lg'>
@@ -152,17 +171,17 @@ export default function TermsPage() {
           <Card variant='outlined' padding='md'>
             <CardContent>
               <p className='text-gray-400 text-sm'>
-                <strong className='text-accent-3'>Nota (plantilla):</strong> este
-                documento es un modelo con las cláusulas habituales para la renta
-                de un salón de eventos. Los campos entre corchetes [ ] requieren
-                tu definición (montos, plazos y porcentajes) y te recomendamos
-                validarlo con un profesional legal antes de su publicación
-                definitiva.
+                <strong className='text-accent-3'>Nota (plantilla):</strong>{' '}
+                este documento es un modelo con las cláusulas habituales para la
+                renta de un salón de eventos. Los campos entre corchetes [ ]
+                requieren tu definición (montos, plazos y porcentajes) y te
+                recomendamos validarlo con un profesional legal antes de su
+                publicación definitiva.
               </p>
             </CardContent>
           </Card>
 
-          {sections.map((section, index) => (
+          {dynamicSections.map((section, index) => (
             <div key={index}>
               <h2 className='font-caveat font-bold text-2xl text-foreground mb-3'>
                 {section.title}

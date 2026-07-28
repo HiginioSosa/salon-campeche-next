@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { businessInfo } from '@/lib/brand'
 
 export const metadata: Metadata = {
-  title: `Preguntas Frecuentes - ${businessInfo.name}`,
+  title: 'Preguntas frecuentes',
   description:
     'Encuentra respuestas a las preguntas más comunes sobre nuestros servicios, precios, políticas de cancelación, horarios y equipamiento. Resuelve todas tus dudas sobre eventos en nuestro salón.',
   keywords: [

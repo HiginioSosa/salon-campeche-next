@@ -44,15 +44,15 @@ const eventTypes = [
 const whyChooseUs = [
   {
     icon: <Clock className='w-6 h-6' />,
-    title: 'Respuesta Inmediata',
+    title: 'Contacto Directo',
     description:
-      'Contestamos por WhatsApp en menos de 15 minutos durante horario laboral',
+      'Comunícate directamente con nosotros por WhatsApp, teléfono o correo',
   },
   {
     icon: <Shield className='w-6 h-6' />,
-    title: 'Confianza Garantizada',
+    title: 'Atención Personalizada',
     description:
-      '150+ eventos exitosos y testimonios reales de clientes satisfechos',
+      'Acompañamiento directo para resolver dudas y planear cada servicio',
   },
   {
     icon: <Award className='w-6 h-6' />,
@@ -287,12 +287,21 @@ ${formData.message}
                           name='name'
                           value={formData.name}
                           onChange={handleInputChange}
+                          autoComplete='name'
+                          aria-invalid={Boolean(errors.name)}
+                          aria-describedby={
+                            errors.name ? 'name-error' : undefined
+                          }
                           className={`input-custom w-full pl-10 ${errors.name ? 'border-red-500' : ''}`}
                           placeholder='Tu nombre completo'
                         />
                       </div>
                       {errors.name && (
-                        <p className='text-red-400 text-xs mt-1'>
+                        <p
+                          id='name-error'
+                          role='alert'
+                          className='text-red-400 text-xs mt-1'
+                        >
                           {errors.name}
                         </p>
                       )}
@@ -313,12 +322,21 @@ ${formData.message}
                           name='phone'
                           value={formData.phone}
                           onChange={handleInputChange}
+                          autoComplete='tel'
+                          aria-invalid={Boolean(errors.phone)}
+                          aria-describedby={
+                            errors.phone ? 'phone-error' : undefined
+                          }
                           className={`input-custom w-full pl-10 ${errors.phone ? 'border-red-500' : ''}`}
                           placeholder='55 1234 5678'
                         />
                       </div>
                       {errors.phone && (
-                        <p className='text-red-400 text-xs mt-1'>
+                        <p
+                          id='phone-error'
+                          role='alert'
+                          className='text-red-400 text-xs mt-1'
+                        >
                           {errors.phone}
                         </p>
                       )}
@@ -340,12 +358,21 @@ ${formData.message}
                         name='email'
                         value={formData.email}
                         onChange={handleInputChange}
+                        autoComplete='email'
+                        aria-invalid={Boolean(errors.email)}
+                        aria-describedby={
+                          errors.email ? 'email-error' : undefined
+                        }
                         className={`input-custom w-full pl-10 ${errors.email ? 'border-red-500' : ''}`}
                         placeholder='tu.email@ejemplo.com'
                       />
                     </div>
                     {errors.email && (
-                      <p className='text-red-400 text-xs mt-1'>
+                      <p
+                        id='email-error'
+                        role='alert'
+                        className='text-red-400 text-xs mt-1'
+                      >
                         {errors.email}
                       </p>
                     )}
@@ -364,6 +391,10 @@ ${formData.message}
                         name='eventType'
                         value={formData.eventType}
                         onChange={handleInputChange}
+                        aria-invalid={Boolean(errors.eventType)}
+                        aria-describedby={
+                          errors.eventType ? 'event-type-error' : undefined
+                        }
                         className={`input-custom w-full ${errors.eventType ? 'border-red-500' : ''}`}
                       >
                         <option value=''>Selecciona...</option>
@@ -374,7 +405,11 @@ ${formData.message}
                         ))}
                       </select>
                       {errors.eventType && (
-                        <p className='text-red-400 text-xs mt-1'>
+                        <p
+                          id='event-type-error'
+                          role='alert'
+                          className='text-red-400 text-xs mt-1'
+                        >
                           {errors.eventType}
                         </p>
                       )}
@@ -437,12 +472,20 @@ ${formData.message}
                       name='message'
                       value={formData.message}
                       onChange={handleInputChange}
+                      aria-invalid={Boolean(errors.message)}
+                      aria-describedby={
+                        errors.message ? 'message-error' : undefined
+                      }
                       rows={5}
                       className={`input-custom w-full resize-none ${errors.message ? 'border-red-500' : ''}`}
                       placeholder='Cuéntanos sobre tu evento ideal, servicios de interés, presupuesto aproximado, etc.'
                     />
                     {errors.message && (
-                      <p className='text-red-400 text-xs mt-1'>
+                      <p
+                        id='message-error'
+                        role='alert'
+                        className='text-red-400 text-xs mt-1'
+                      >
                         {errors.message}
                       </p>
                     )}
@@ -490,9 +533,7 @@ ${formData.message}
                       <p className='text-gray-300 text-sm'>
                         {businessInfo.contact.whatsapp}
                       </p>
-                      <p className='text-green-400 text-xs'>
-                        ✅ Respuesta inmediata
-                      </p>
+                      <p className='text-green-400 text-xs'>Atención directa</p>
                     </div>
                   </a>
 
@@ -531,37 +572,46 @@ ${formData.message}
                         {businessInfo.contact.email}
                       </p>
                       <p className='text-blue-400 text-xs'>
-                        📧 Respuesta en 24 horas
+                        Escríbenos por correo
                       </p>
                     </div>
                   </a>
                 </div>
 
-                <div className='mt-6 pt-6 border-t border-gray-700'>
-                  <h4 className='font-raleway font-semibold text-foreground mb-4'>
-                    Síguenos en redes
-                  </h4>
-                  <div className='flex space-x-4'>
-                    <a
-                      href={businessInfo.contact.social.facebookUrl}
-                      target='_blank'
-                      rel='noopener noreferrer'
-                      className='flex items-center space-x-2 text-blue-400 hover:text-blue-300 transition-colors duration-200'
-                    >
-                      <Facebook className='w-5 h-5' />
-                      <span className='font-raleway text-sm'>Facebook</span>
-                    </a>
-                    <a
-                      href={businessInfo.contact.social.instagramUrl}
-                      target='_blank'
-                      rel='noopener noreferrer'
-                      className='flex items-center space-x-2 text-pink-400 hover:text-pink-300 transition-colors duration-200'
-                    >
-                      <Instagram className='w-5 h-5' />
-                      <span className='font-raleway text-sm'>Instagram</span>
-                    </a>
+                {(businessInfo.contact.social.facebookUrl ||
+                  businessInfo.contact.social.instagramUrl) && (
+                  <div className='mt-6 pt-6 border-t border-gray-700'>
+                    <h4 className='font-raleway font-semibold text-foreground mb-4'>
+                      Síguenos en redes
+                    </h4>
+                    <div className='flex space-x-4'>
+                      {businessInfo.contact.social.facebookUrl && (
+                        <a
+                          href={businessInfo.contact.social.facebookUrl}
+                          target='_blank'
+                          rel='noopener noreferrer'
+                          className='flex items-center space-x-2 text-blue-400 hover:text-blue-300 transition-colors duration-200'
+                        >
+                          <Facebook className='w-5 h-5' />
+                          <span className='font-raleway text-sm'>Facebook</span>
+                        </a>
+                      )}
+                      {businessInfo.contact.social.instagramUrl && (
+                        <a
+                          href={businessInfo.contact.social.instagramUrl}
+                          target='_blank'
+                          rel='noopener noreferrer'
+                          className='flex items-center space-x-2 text-pink-400 hover:text-pink-300 transition-colors duration-200'
+                        >
+                          <Instagram className='w-5 h-5' />
+                          <span className='font-raleway text-sm'>
+                            Instagram
+                          </span>
+                        </a>
+                      )}
+                    </div>
                   </div>
-                </div>
+                )}
               </CardContent>
             </Card>
 
@@ -666,7 +716,7 @@ ${formData.message}
                   </div>
                   <div className='pt-2 border-t border-gray-700'>
                     <p className='font-raleway text-accent-3 text-xs'>
-                      💬 WhatsApp disponible 24/7 para consultas urgentes
+                      💬 También puedes escribirnos por WhatsApp
                     </p>
                   </div>
                 </div>
@@ -706,32 +756,34 @@ ${formData.message}
           <div className='grid grid-cols-2 md:grid-cols-4 gap-6 mt-12'>
             <div className='text-center'>
               <div className='font-caveat font-bold text-4xl text-accent-3 mb-2'>
-                150+
+                250
               </div>
               <p className='font-raleway text-gray-300 text-sm'>
-                Eventos Realizados
+                Personas de capacidad
               </p>
             </div>
             <div className='text-center'>
               <div className='font-caveat font-bold text-4xl text-accent-3 mb-2'>
-                98%
-              </div>
-              <p className='font-raleway text-gray-300 text-sm'>Satisfacción</p>
-            </div>
-            <div className='text-center'>
-              <div className='font-caveat font-bold text-4xl text-accent-3 mb-2'>
-                15min
+                2
               </div>
               <p className='font-raleway text-gray-300 text-sm'>
-                Tiempo de Respuesta
+                Pisos disponibles
               </p>
             </div>
             <div className='text-center'>
               <div className='font-caveat font-bold text-4xl text-accent-3 mb-2'>
-                3
+                8
               </div>
               <p className='font-raleway text-gray-300 text-sm'>
-                Años de Experiencia
+                Tipos de evento
+              </p>
+            </div>
+            <div className='text-center'>
+              <div className='font-caveat font-bold text-4xl text-accent-3 mb-2'>
+                15
+              </div>
+              <p className='font-raleway text-gray-300 text-sm'>
+                Servicios con muestras
               </p>
             </div>
           </div>

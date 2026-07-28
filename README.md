@@ -1,142 +1,85 @@
-# 🎉 Salón Campeche - Sitio Web Oficial
+# Salón Campeche
 
-**"Celebra sin límites"**
+Sitio público y panel privado de Salón Campeche, desarrollado con Next.js 16, React 19, TypeScript, Prisma y SQLite.
 
-Sitio web oficial de Salón Campeche, el salón de fiestas más elegante de Ixtapaluca, Estado de México. Una aplicación web moderna desarrollada con Next.js que ofrece una experiencia completa para la planificación y cotización de eventos.
+## Funcionalidades
 
-## 🌟 Características Principales
+- Catálogo de servicios con precios administrables y galerías de muestra.
+- Paquetes y cotizador recalculados desde una sola fuente de precios.
+- Descarga de cotizaciones en PDF.
+- Galería de inspiración por tipo de evento.
+- Calendario público de disponibilidad y solicitudes de fecha.
+- Panel privado para revisar, autorizar, confirmar, cancelar y bloquear fechas.
+- Administración centralizada de todos los precios.
+- Integración con WhatsApp y avisos opcionales mediante Resend.
 
-### 🏢 **Información del Salón**
+## Requisitos
 
-- **Capacidad**: Hasta 150 personas (primer piso) o 250 personas (ambos pisos)
-- **Ubicación**: Calle Campeche Mz 22 Lt 626b, Ampliación San Francisco, Ixtapaluca
-- **Servicios**: Bodas, XV años, cumpleaños, eventos corporativos y celebraciones especiales
+- Node.js 20 o superior.
+- npm 10 o superior.
 
-### 💻 **Funcionalidades del Sitio Web**
-
-- **🧮 Cotizador Interactivo**: Calcula precios en tiempo real según servicios seleccionados
-- **📅 Verificación de Disponibilidad**: Consulta fechas disponibles para tu evento
-- **🖼️ Galería de Eventos**: Visualiza eventos anteriores organizados en el salón
-- **📋 Catálogo de Servicios**: Explora todos los servicios disponibles (DJ, decoración, catering, etc.)
-- **📞 Contacto Directo**: Integración con WhatsApp para consultas inmediatas
-- **❓ FAQ**: Respuestas a preguntas frecuentes sobre el salón y servicios
-- **📱 Diseño Responsivo**: Optimizado para dispositivos móviles y desktop
-
-## 🛠️ Tecnologías Utilizadas
-
-- **Framework**: [Next.js 15](https://nextjs.org/) con App Router
-- **Frontend**: [React 19](https://react.dev/) con TypeScript
-- **Estilos**: [Tailwind CSS](https://tailwindcss.com/) para diseño responsivo
-- **Iconos**: [Lucide React](https://lucide.dev/) para iconografía moderna
-- **PDF**: [jsPDF](https://github.com/parallax/jsPDF) para generación de cotizaciones
-- **Optimización**: Turbopack para desarrollo rápido
-- **Linting**: ESLint + Prettier para calidad de código
-
-## 🚀 Instalación y Desarrollo
-
-### Prerrequisitos
-
-- Node.js 18+
-- npm, yarn, pnpm o bun
-
-### Instalación
+## Configuración local
 
 ```bash
-# Clonar el repositorio
-git clone <repository-url>
-cd salon-campeche-next
-
-# Instalar dependencias
 npm install
-# o
-yarn install
-# o
-pnpm install
-```
-
-### Desarrollo
-
-```bash
-# Iniciar servidor de desarrollo
+Copy-Item .env.example .env.local
+npm run db:generate
+npm run db:deploy
+npm run db:seed
 npm run dev
-# o
-yarn dev
-# o
-pnpm dev
 ```
 
-Abre [http://localhost:3000](http://localhost:3000) en tu navegador para ver el resultado.
+Completa `.env.local` antes de ejecutar la siembra. Como mínimo configura:
 
-### Scripts Disponibles
+- `AUTH_SECRET`: secreto largo y aleatorio para Auth.js.
+- `ADMIN_EMAIL` y `ADMIN_PASSWORD`: acceso inicial al panel.
+- `DATABASE_URL`: para desarrollo se recomienda `file:./salon.db`. Prisma lo resolverá como `prisma/salon.db`.
+- `NEXT_PUBLIC_SITE_URL`: dominio público, sin diagonal final.
+
+Las redes sociales son opcionales. Los botones solo aparecen cuando `NEXT_PUBLIC_FACEBOOK_URL` o `NEXT_PUBLIC_INSTAGRAM_URL` contienen URLs verificadas.
+
+## Comandos
 
 ```bash
-npm run dev      # Servidor de desarrollo con Turbopack
-npm run build    # Construir para producción
-npm run start    # Iniciar servidor de producción
-npm run lint     # Ejecutar linting
-npm run format   # Formatear código con Prettier
+npm run dev          # desarrollo
+npm run build        # compilación de producción
+npm run start        # servidor de producción
+npm run lint         # análisis estático
+npm test             # pruebas automatizadas
+npm run db:deploy    # aplica migraciones existentes
+npm run db:seed      # crea/actualiza el administrador inicial
+npm run db:studio    # inspección local de la base de datos
 ```
 
-## 📁 Estructura del Proyecto
+## Base de datos y despliegue
 
-```
-src/
-├── app/                    # App Router de Next.js
-│   ├── contacto/          # Página de contacto
-│   ├── disponibilidad/    # Verificación de fechas
-│   ├── faq/              # Preguntas frecuentes
-│   ├── galeria/          # Galería de eventos
-│   ├── paquetes/         # Cotizador de paquetes
-│   ├── servicios/        # Catálogo de servicios
-│   ├── globals.css       # Estilos globales
-│   ├── layout.tsx        # Layout principal
-│   └── page.tsx          # Página de inicio
-├── components/            # Componentes reutilizables
-│   ├── layout/           # Componentes de layout
-│   ├── packages/         # Componentes de paquetes
-│   ├── sections/         # Secciones de páginas
-│   ├── services/         # Componentes de servicios
-│   └── ui/               # Componentes de UI base
-├── lib/                  # Utilidades y configuración
-│   ├── brand.ts          # Información del negocio
-│   ├── fonts.ts          # Configuración de fuentes
-│   ├── services.ts       # Datos de servicios
-│   └── validators.ts     # Validadores de formularios
-└── types/                # Definiciones de TypeScript
-    └── index.ts          # Tipos principales
+La aplicación usa SQLite y se compila con `output: 'standalone'`. En producción el archivo de base de datos debe vivir en un volumen persistente; no debe quedar solamente dentro de la imagen o contenedor.
+
+Configuración sugerida:
+
+```env
+DATABASE_URL=file:/data/salon-campeche.db
 ```
 
-## 🎯 Páginas Principales
+Monta un volumen persistente en `/data` y ejecuta `npm run db:deploy` antes de iniciar una nueva versión. Haz copias de seguridad periódicas del archivo SQLite y prueba su restauración.
 
-- **`/`** - Página de inicio con hero section y servicios destacados
-- **`/servicios`** - Catálogo completo de servicios disponibles
-- **`/paquetes`** - Cotizador interactivo de paquetes
-- **`/galeria`** - Galería de eventos realizados
-- **`/disponibilidad`** - Verificación de fechas disponibles
-- **`/contacto`** - Información de contacto y formulario
-- **`/faq`** - Preguntas frecuentes
+En un proyecto existente que todavía use `file:./prisma/dev.db`, Prisma puede haber creado `prisma/prisma/dev.db`. No cambies la ruta en producción sin mover o respaldar primero el archivo correcto.
 
-## 📞 Información de Contacto
+## Correo de solicitudes
 
-**Salón Campeche**
+Cuando `RESEND_API_KEY` y `CORREO_AVISOS` están configurados, cada solicitud genera un aviso. Si faltan, la solicitud sigue guardándose y aparece en el panel, sin imprimir datos personales en los logs.
 
-- **Teléfono**: 55 8106 7082
-- **WhatsApp**: 55 8106 7082
-- **Email**: higinio.sosa.isc@gmail.com
-- **Dirección**: Calle Campeche Mz 22 Lt 626b, Ampliación San Francisco, Ixtapaluca, Estado de México
+Para producción configura también un remitente verificado en Resend; el remitente de prueba no debe considerarse definitivo.
 
-## 🌐 SEO y Optimización
+## Verificación antes de publicar
 
-- Metadatos optimizados para cada página
-- Datos estructurados JSON-LD para mejor indexación
-- Imágenes optimizadas con Next.js Image
-- Sitemap automático
-- Diseño responsivo y accesible
+```bash
+npm run lint
+npm test
+npx tsc --noEmit
+npx prisma validate
+npm run build
+npm audit --omit=dev
+```
 
-## 📄 Licencia
-
-Este proyecto es privado y pertenece a Salón Campeche.
-
----
-
-**Desarrollado con ❤️ para crear experiencias memorables en cada celebración.**
+Consulta [PENDIENTES-LEGALES-Y-NEGOCIO.md](./PENDIENTES-LEGALES-Y-NEGOCIO.md) antes de habilitar la indexación de las páginas legales.
