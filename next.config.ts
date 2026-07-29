@@ -26,11 +26,21 @@ const nextConfig: NextConfig = {
   // Imagen Docker más ligera para el despliegue en el VPS (Dokploy).
   output: 'standalone',
 
-  // Optimización de imágenes
+  // Optimización de imágenes. Las fuentes de public/ ya son WebP de 300 KB o
+  // menos, así que aquí solo interesa el redimensionado para cada pantalla.
   images: {
-    formats: ['image/webp', 'image/avif'],
-    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
-    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
+    // Sin AVIF a propósito: codificarlo cuesta más de diez veces lo que cuesta
+    // WebP y, partiendo de originales que ya son WebP, el ahorro de bytes no
+    // compensa. Con la galería pidiendo veinte imágenes a la vez, ese coste se
+    // convertía en decenas de segundos de espera en un servidor de 2 núcleos.
+    formats: ['image/webp'],
+    // Cada ancho de esta lista es una variante que hay que codificar y guardar.
+    // Se recortan los tamaños que ninguna pantalla real solicita en este sitio.
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
+    imageSizes: [64, 128, 256, 384],
+    // 30 días: una vez optimizada, la imagen no vuelve a procesarse. Las fuentes
+    // son estáticas y cambian solo con un despliegue nuevo.
+    minimumCacheTTL: 2592000,
   },
 
   // Optimización de compilación. Conserva warn/error en producción para no perder

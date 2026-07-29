@@ -97,6 +97,12 @@ RUN sed -i 's/\r$//' docker-entrypoint.sh && chmod +x docker-entrypoint.sh
 RUN mkdir -p /data && chown nextjs:nodejs /data
 VOLUME /data
 
+# Caché de imágenes optimizadas. Se crea con el dueño correcto para que, al
+# montar un volumen encima, Docker herede estos permisos y el proceso pueda
+# escribir. Sin volumen el caché se pierde en cada despliegue y el primer
+# visitante paga la optimización de toda la galería.
+RUN mkdir -p /app/.next/cache/images && chown -R nextjs:nodejs /app/.next/cache
+
 USER nextjs
 EXPOSE 3000
 
