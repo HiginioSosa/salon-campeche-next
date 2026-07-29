@@ -5,7 +5,7 @@ import { authConfig } from '@/lib/auth.config'
 // sesión. El matcher excluye /admin/login para no redirigirlo (evita el loop).
 const { auth } = NextAuth(authConfig)
 
-export default auth((req) => {
+export default auth(req => {
   if (!req.auth?.user) {
     return Response.redirect(new URL('/admin/login', req.nextUrl.origin))
   }

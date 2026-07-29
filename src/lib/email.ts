@@ -35,9 +35,15 @@ export async function enviarAvisoNuevaSolicitud(r: AvisoInput): Promise<void> {
     )
     return
   }
+  // Remitente configurable: en producción debe ser una dirección de un dominio
+  // verificado en Resend (p. ej. avisos@saloncampeche.com). El dominio de prueba
+  // onboarding@resend.dev solo permite enviar al correo de la cuenta de Resend.
+  const remitente =
+    process.env.CORREO_REMITENTE?.trim() ||
+    'Salón Campeche <onboarding@resend.dev>'
   const resend = new Resend(apiKey)
   await resend.emails.send({
-    from: 'Salón Campeche <onboarding@resend.dev>',
+    from: remitente,
     to: destino,
     subject: asunto,
     text: texto,

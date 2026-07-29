@@ -65,7 +65,8 @@ export default function Button({
 
   // Renderizado como enlace cuando se pasa `href` (evita anidar <a><button>).
   if (href) {
-    const anchorProps = props as unknown as AnchorHTMLAttributes<HTMLAnchorElement>
+    const anchorProps =
+      props as unknown as AnchorHTMLAttributes<HTMLAnchorElement>
     const isInternal = href.startsWith('/') || href.startsWith('#')
 
     // Rutas internas: usar next/link para navegación del cliente.

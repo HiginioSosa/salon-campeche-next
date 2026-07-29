@@ -14,6 +14,8 @@ const routes: Array<{
   { path: '/disponibilidad', changeFrequency: 'weekly', priority: 0.8 },
   { path: '/contacto', changeFrequency: 'yearly', priority: 0.8 },
   { path: '/faq', changeFrequency: 'yearly', priority: 0.6 },
+  { path: '/privacidad', changeFrequency: 'yearly', priority: 0.3 },
+  { path: '/terminos', changeFrequency: 'yearly', priority: 0.3 },
 ]
 
 export default function sitemap(): MetadataRoute.Sitemap {

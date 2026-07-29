@@ -8,13 +8,25 @@ import type { DisponibilidadDia } from '@/lib/reservas/service'
 import SolicitudForm from './SolicitudForm'
 
 const monthNames = [
-  'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-  'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
+  'Enero',
+  'Febrero',
+  'Marzo',
+  'Abril',
+  'Mayo',
+  'Junio',
+  'Julio',
+  'Agosto',
+  'Septiembre',
+  'Octubre',
+  'Noviembre',
+  'Diciembre',
 ]
 const dayNames = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb']
 
-function aMapa(dias: DisponibilidadDia[]): Record<string, DisponibilidadDia['estado']> {
-  return Object.fromEntries(dias.map((d) => [d.fecha, d.estado]))
+function aMapa(
+  dias: DisponibilidadDia[]
+): Record<string, DisponibilidadDia['estado']> {
+  return Object.fromEntries(dias.map(d => [d.fecha, d.estado]))
 }
 
 interface Props {
@@ -51,7 +63,8 @@ export default function CalendarioDisponibilidad({
   const primerDia = new Date(anio, mes - 1, 1).getDay()
 
   const celdas: React.ReactNode[] = []
-  for (let i = 0; i < primerDia; i++) celdas.push(<div key={`e-${i}`} className='h-12' />)
+  for (let i = 0; i < primerDia; i++)
+    celdas.push(<div key={`e-${i}`} className='h-12' />)
 
   for (let d = 1; d <= diasEnMes; d++) {
     const fecha = `${anio}-${String(mes).padStart(2, '0')}-${String(d).padStart(2, '0')}`
@@ -60,11 +73,15 @@ export default function CalendarioDisponibilidad({
     const esHoy = fecha === hoyISO
     const disponible = !estado && !esPasada
 
-    let clases = 'text-foreground hover:bg-accent-3 hover:text-background cursor-pointer'
+    let clases =
+      'text-foreground hover:bg-accent-3 hover:text-background cursor-pointer'
     if (esPasada) clases = 'text-gray-600 cursor-not-allowed'
-    else if (estado === 'apartada') clases = 'bg-yellow-500/20 text-yellow-400 cursor-not-allowed'
-    else if (estado === 'reservada') clases = 'bg-red-500/20 text-red-400 cursor-not-allowed'
-    else if (estado === 'no-disponible') clases = 'bg-gray-700/40 text-gray-500 cursor-not-allowed'
+    else if (estado === 'apartada')
+      clases = 'bg-yellow-500/20 text-yellow-400 cursor-not-allowed'
+    else if (estado === 'reservada')
+      clases = 'bg-red-500/20 text-red-400 cursor-not-allowed'
+    else if (estado === 'no-disponible')
+      clases = 'bg-gray-700/40 text-gray-500 cursor-not-allowed'
 
     celdas.push(
       <button
@@ -106,8 +123,11 @@ export default function CalendarioDisponibilidad({
           </div>
 
           <div className='grid grid-cols-7 gap-2 mb-4'>
-            {dayNames.map((d) => (
-              <div key={d} className='h-10 flex items-center justify-center font-raleway font-semibold text-gray-400 text-sm'>
+            {dayNames.map(d => (
+              <div
+                key={d}
+                className='h-10 flex items-center justify-center font-raleway font-semibold text-gray-400 text-sm'
+              >
                 {d}
               </div>
             ))}
@@ -133,7 +153,10 @@ export default function CalendarioDisponibilidad({
         <Card variant='elevated'>
           <CardContent className='p-6'>
             {fechaSel && (
-              <SolicitudForm fecha={fechaSel} onClose={() => setFechaSel(null)} />
+              <SolicitudForm
+                fecha={fechaSel}
+                onClose={() => setFechaSel(null)}
+              />
             )}
           </CardContent>
         </Card>

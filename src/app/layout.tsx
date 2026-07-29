@@ -151,6 +151,13 @@ const jsonLd = {
   priceRange: '$$',
 }
 
+// El layout consulta los precios que el administrador edita desde el panel, así
+// que las páginas se renderizan en cada visita en lugar de quedar congeladas en
+// la compilación. Sin esto, un cambio de precio no se vería hasta el siguiente
+// despliegue y la imagen de Docker se construiría con el catálogo por defecto,
+// porque la base de datos solo existe al arrancar el contenedor.
+export const dynamic = 'force-dynamic'
+
 export default async function RootLayout({
   children,
 }: {

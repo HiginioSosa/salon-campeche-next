@@ -39,7 +39,7 @@ const baseFaqs = [
     category: 'policies',
     question: '¿Cuál es la política de cancelación?',
     answer:
-      'Las condiciones de cancelación, reprogramación y reembolso se establecen por escrito al contratar. Contáctanos para revisar las condiciones aplicables a tu fecha.',
+      'Si cancelas con más de 60 días de anticipación te devolvemos el 100% del anticipo; entre 30 y 60 días, el 50%; con menos de 30 días el anticipo ya no es reembolsable. También puedes cambiar la fecha una vez sin costo avisando con 30 días de anticipación, sujeto a disponibilidad.',
   },
   {
     id: 6,

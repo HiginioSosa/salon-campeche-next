@@ -61,9 +61,42 @@ Configuración sugerida:
 DATABASE_URL=file:/data/salon-campeche.db
 ```
 
-Monta un volumen persistente en `/data` y ejecuta `npm run db:deploy` antes de iniciar una nueva versión. Haz copias de seguridad periódicas del archivo SQLite y prueba su restauración.
+Monta un volumen persistente en `/data`. El contenedor aplica las migraciones al arrancar, así que no hay que ejecutar `npm run db:deploy` a mano. Haz copias de seguridad periódicas del archivo SQLite y prueba su restauración.
 
 En un proyecto existente que todavía use `file:./prisma/dev.db`, Prisma puede haber creado `prisma/prisma/dev.db`. No cambies la ruta en producción sin mover o respaldar primero el archivo correcto.
+
+### Despliegue con Docker (Dokploy)
+
+El `Dockerfile` compila en varias etapas y produce una imagen que se ejecuta como usuario sin privilegios. Al arrancar, `docker-entrypoint.sh` aplica las migraciones pendientes y crea o actualiza el administrador antes de levantar el servidor; si algo falla, el contenedor no inicia y la versión anterior sigue en pie.
+
+Detalles que conviene conocer antes de tocar el `Dockerfile`:
+
+- El CLI de Prisma se instala en una etapa aparte (`migrator`) y vive en `/app/prisma-cli`. Copiar `node_modules/prisma` desde la etapa de compilación no funciona: el CLI necesita dependencias transitivas que el árbol de producción no incluye. Tampoco se pueden borrar motores de `@prisma/engines` para ahorrar espacio, porque el CLI intenta descargar el que falte y el contenedor no tiene permisos de escritura.
+- `prisma.config.ts` no se copia a la imagen porque carga `dotenv` y TypeScript. Por eso el entrypoint pasa `--schema` de forma explícita.
+- `bcryptjs` se copia por separado: Next lo empaqueta dentro de los chunks del servidor y no queda disponible como paquete suelto para `scripts/seed-admin.mjs`.
+- Las variables `NEXT_PUBLIC_*` se insertan en el bundle del navegador durante la compilación, por lo que se declaran como `ARG`. Si no se pasan, el sitio usa los valores por defecto de `src/lib/brand.ts`.
+
+Prueba local de la imagen:
+
+```bash
+docker build -t salon-campeche .
+docker run -d --name salon -p 3000:3000 -v salon-data:/data \
+  -e DATABASE_URL="file:/data/salon-campeche.db" \
+  -e AUTH_SECRET="..." -e AUTH_TRUST_HOST=true \
+  -e ADMIN_EMAIL="..." -e ADMIN_PASSWORD="..." \
+  salon-campeche
+```
+
+### Respaldo de la base de datos
+
+El archivo vive en el volumen, no en el contenedor. Para respaldarlo desde el servidor:
+
+```bash
+docker run --rm -v salon-campeche-data:/data -v $(pwd):/backup alpine \
+  tar czf /backup/salon-$(date +%F).tar.gz -C /data .
+```
+
+Restaurar es el proceso inverso con `tar xzf` sobre el volumen, con la aplicación detenida.
 
 ## Correo de solicitudes
 

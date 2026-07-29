@@ -6,7 +6,10 @@ import { verificarCredenciales } from './verificar-credenciales'
 beforeAll(async () => {
   await prisma.usuarioAdmin.deleteMany()
   await prisma.usuarioAdmin.create({
-    data: { email: 'x@y.com', passwordHash: await bcrypt.hash('secreta123', 12) },
+    data: {
+      email: 'x@y.com',
+      passwordHash: await bcrypt.hash('secreta123', 12),
+    },
   })
 })
 

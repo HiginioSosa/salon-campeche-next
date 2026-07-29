@@ -6,8 +6,18 @@ import { Card, CardContent } from '@/components'
 import ReservaCard, { type ReservaVista } from './ReservaCard'
 
 const monthNames = [
-  'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-  'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
+  'Enero',
+  'Febrero',
+  'Marzo',
+  'Abril',
+  'Mayo',
+  'Junio',
+  'Julio',
+  'Agosto',
+  'Septiembre',
+  'Octubre',
+  'Noviembre',
+  'Diciembre',
 ]
 
 interface Props {
@@ -16,7 +26,11 @@ interface Props {
   reservasIniciales: ReservaVista[]
 }
 
-export default function AgendaMes({ anioInicial, mesInicial, reservasIniciales }: Props) {
+export default function AgendaMes({
+  anioInicial,
+  mesInicial,
+  reservasIniciales,
+}: Props) {
   const [anio, setAnio] = useState(anioInicial)
   const [mes, setMes] = useState(mesInicial)
   const [reservas, setReservas] = useState(reservasIniciales)
@@ -35,8 +49,10 @@ export default function AgendaMes({ anioInicial, mesInicial, reservasIniciales }
     }
   }, [])
 
-  const mesAnterior = () => (mes === 1 ? irAMes(anio - 1, 12) : irAMes(anio, mes - 1))
-  const mesSiguiente = () => (mes === 12 ? irAMes(anio + 1, 1) : irAMes(anio, mes + 1))
+  const mesAnterior = () =>
+    mes === 1 ? irAMes(anio - 1, 12) : irAMes(anio, mes - 1)
+  const mesSiguiente = () =>
+    mes === 12 ? irAMes(anio + 1, 1) : irAMes(anio, mes + 1)
 
   return (
     <div>
@@ -76,7 +92,7 @@ export default function AgendaMes({ anioInicial, mesInicial, reservasIniciales }
         </Card>
       ) : (
         <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
-          {reservas.map((r) => (
+          {reservas.map(r => (
             <ReservaCard key={r.id} r={r} />
           ))}
         </div>

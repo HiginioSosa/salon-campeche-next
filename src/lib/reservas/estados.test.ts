@@ -19,10 +19,14 @@ describe('estadoPublico', () => {
     expect(estadoPublico('CONFIRMADA', null, now)).toBe('reservada')
   })
   it('EN_ESPERA vigente -> apartada', () => {
-    expect(estadoPublico('EN_ESPERA', new Date('2026-08-05'), now)).toBe('apartada')
+    expect(estadoPublico('EN_ESPERA', new Date('2026-08-05'), now)).toBe(
+      'apartada'
+    )
   })
   it('EN_ESPERA vencida -> disponible (expiración perezosa)', () => {
-    expect(estadoPublico('EN_ESPERA', new Date('2026-07-20'), now)).toBe('disponible')
+    expect(estadoPublico('EN_ESPERA', new Date('2026-07-20'), now)).toBe(
+      'disponible'
+    )
   })
   it('BLOQUEADA -> no-disponible', () => {
     expect(estadoPublico('BLOQUEADA', null, now)).toBe('no-disponible')

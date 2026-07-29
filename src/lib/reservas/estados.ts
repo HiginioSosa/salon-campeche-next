@@ -31,11 +31,18 @@ export const TRANSICIONES: Record<EstadoReserva, EstadoReserva[]> = {
   EXPIRADA: [],
 }
 
-export function puedeTransicionar(desde: EstadoReserva, hacia: EstadoReserva): boolean {
+export function puedeTransicionar(
+  desde: EstadoReserva,
+  hacia: EstadoReserva
+): boolean {
   return TRANSICIONES[desde]?.includes(hacia) ?? false
 }
 
-export type EstadoPublico = 'disponible' | 'apartada' | 'reservada' | 'no-disponible'
+export type EstadoPublico =
+  | 'disponible'
+  | 'apartada'
+  | 'reservada'
+  | 'no-disponible'
 
 /**
  * Traduce el estado interno de una reserva a lo que ve el público en el calendario.
@@ -46,7 +53,11 @@ export function estadoPublico(
   expiraEn: Date | null,
   ahora: Date
 ): EstadoPublico {
-  if (estado === 'EN_ESPERA' && expiraEn && expiraEn.getTime() < ahora.getTime()) {
+  if (
+    estado === 'EN_ESPERA' &&
+    expiraEn &&
+    expiraEn.getTime() < ahora.getTime()
+  ) {
     return 'disponible'
   }
   switch (estado) {

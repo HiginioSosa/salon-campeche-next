@@ -43,7 +43,11 @@ export const businessInfo = {
       instagram: 'Salon Campeche',
       // Si no se configuran URLs verificadas, el sitio no muestra enlaces
       // sociales para evitar enviar a los usuarios a perfiles equivocados.
-      facebookUrl: process.env.NEXT_PUBLIC_FACEBOOK_URL?.trim() || null,
+      facebookUrl:
+        process.env.NEXT_PUBLIC_FACEBOOK_URL?.trim() ||
+        'https://www.facebook.com/Saloncampeche',
+      // Todavía no existe perfil de Instagram: sin la variable no se muestra el
+      // botón, para no enviar a los usuarios a una cuenta equivocada.
       instagramUrl: process.env.NEXT_PUBLIC_INSTAGRAM_URL?.trim() || null,
     },
   },

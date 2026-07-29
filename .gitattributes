@@ -1,0 +1,5 @@
+# Los scripts de shell deben conservar finales de línea LF aunque se clonen en
+# Windows: con CRLF el contenedor no puede ejecutarlos.
+*.sh text eol=lf
+docker-entrypoint.sh text eol=lf
+Dockerfile text eol=lf

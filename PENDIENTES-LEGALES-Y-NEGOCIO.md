@@ -1,45 +1,35 @@
-# Pendientes legales y de negocio antes de publicar
+# Pendientes legales y de negocio
 
-Las páginas `/privacidad` y `/terminos` están configuradas temporalmente con `noindex` y fuera del sitemap. Cuando completes y valides los puntos siguientes, se puede retirar esa protección.
+Las páginas `/privacidad` y `/terminos` ya están completas, indexables e incluidas en el sitemap. Este documento conserva únicamente lo que sigue abierto y el registro de las decisiones tomadas.
 
-## Aviso de privacidad
+## Pendiente
 
-- Sustituir `[Razón social o nombre completo del responsable]` por el nombre legal correcto.
-- Definir cuánto tiempo se conservarán solicitudes, reservas canceladas y datos de clientes, así como el procedimiento de eliminación.
-- Confirmar finalidades secundarias, proveedores, transferencias y mecanismo para ejercer derechos ARCO.
-- Revisar la autoridad competente y la numeración de los artículos conforme a la legislación vigente.
-- Confirmar si se solicitarán datos fiscales o de pago desde el sitio; actualmente no existe un formulario web para esos datos.
-- Solicitar revisión profesional del texto final. El contenido actual continúa identificado como plantilla.
+- **Revisión por un profesional legal.** Especialmente la política de cancelación (cláusula 6 de los términos), que es la condición más reclamable ante PROFECO. El resto del texto es coherente y está completo, pero no sustituye una revisión profesional.
+- **Plazo de reembolso.** Los términos indican que el reembolso se hace por el mismo medio de pago, sin comprometer un número de días. Si se quiere dar certeza al cliente, definir el plazo (p. ej. 15 días naturales) y agregarlo a la cláusula 6.
+- **Aplicar la política de conservación.** El aviso de privacidad promete eliminar las solicitudes no concretadas a los 6 meses y los datos de eventos realizados a los 12 meses. Hoy la eliminación es manual desde el panel; hay que hacerla periódicamente para que lo publicado sea cierto.
+- **Dominio verificado en Resend.** Verificar `saloncampeche.com` en Resend y configurar `CORREO_REMITENTE` con una dirección de ese dominio. Mientras no se haga, los avisos de nuevas solicitudes no se envían y la solicitud queda visible únicamente en el panel.
+- **Respaldos de la base de datos.** Definir la política de respaldo del archivo SQLite en el volumen persistente del servidor y probar una restauración.
+- **Credenciales de producción.** Generar `AUTH_SECRET` exclusivo y definir `ADMIN_EMAIL` y `ADMIN_PASSWORD` propios del entorno de producción.
+- **Perfil de Instagram.** No existe todavía. Cuando se cree, configurar `NEXT_PUBLIC_INSTAGRAM_URL`; mientras esté vacía el sitio no muestra el botón.
 
-## Términos y contratación
+## Decisiones tomadas (julio de 2026)
 
-- Vigencia real de las cotizaciones.
-- Formas de pago aceptadas.
-- Porcentaje y momento del anticipo.
-- Fecha límite del saldo restante.
-- Monto, plazo y condiciones del depósito en garantía.
-- Política completa de cancelación, porcentajes de devolución y plazos.
-- Reglas y costos de reprogramación.
-- Horario final del evento y condiciones de horas extra.
-- Impuestos incluidos o no incluidos.
-- Revisar que estas condiciones coincidan con el PDF, el cotizador, FAQ y contrato físico.
-
-## Información comercial que requiere evidencia
-
-- Confirmar que los testimonios, nombres, fechas y comentarios publicados son reales y que existe autorización para mostrarlos.
-- Si se desean publicar métricas como calificación, número de eventos, satisfacción, años de experiencia o tiempo de respuesta, conservar una fuente verificable y actualizar el sitio con los valores correctos.
-- Confirmar que “estacionamiento gratuito en la calle” y el horario hasta las 2:00 AM aplican en todos los eventos.
-- Confirmar domicilio, teléfono, correo y coordenadas del mapa.
-- Confirmar los horarios de atención publicados en la página de contacto.
-
-## Configuración pendiente del propietario
-
-- Proporcionar URLs reales de Facebook e Instagram en las variables de entorno; mientras estén vacías no se muestran botones.
-- Configurar un dominio/remitente verificado para los correos de Resend.
-- Definir el volumen persistente y la política de respaldos de SQLite en el servidor.
-- Cambiar `AUTH_SECRET`, `ADMIN_EMAIL` y `ADMIN_PASSWORD` por valores exclusivos de producción.
+- **Responsable del tratamiento:** José Higinio Sosa Vazquez, persona física que opera bajo el nombre comercial Salón Campeche.
+- **Conservación de datos:** 6 meses para solicitudes no concretadas, canceladas o rechazadas; 12 meses después del evento para eventos realizados.
+- **Facturación:** el negocio no emite facturas. Se eliminaron del aviso de privacidad las referencias a RFC, domicilio fiscal y CFDI.
+- **Autoridad competente:** Secretaría Anticorrupción y Buen Gobierno, a través de su Dirección General de Protección de Datos Personales del Sector Privado. Sustituye al extinto INAI conforme a la LFPDPPP publicada el 20 de marzo de 2025. Se retiraron las citas a artículos por número, que correspondían a la ley derogada de 2010.
+- **Vigencia de cotizaciones:** 15 días naturales.
+- **Precios:** finales en pesos mexicanos, sin impuestos ni cargos adicionales.
+- **Anticipo:** 50% para apartar la fecha; el 50% restante a más tardar un día antes del evento.
+- **Formas de pago:** efectivo y transferencia bancaria.
+- **Depósito en garantía:** no se solicita. Se eliminó la cláusula y su definición; los daños se cuantifican al término del evento conforme a la cláusula 10.
+- **Cancelación:** más de 60 días, 100% del anticipo; entre 30 y 60 días, 50%; menos de 30 días, no reembolsable.
+- **Reprogramación:** un cambio de fecha sin costo avisando con 30 días naturales, sujeto a disponibilidad. Un segundo cambio se trata como cancelación.
+- **Testimonios:** confirmados como reales y con autorización del cliente para publicar nombre y comentario.
+- **Horarios de atención, estacionamiento gratuito, cierre a las 2:00 AM, dirección, teléfono y coordenadas del mapa:** confirmados como correctos.
 
 ## Seguimiento técnico
 
 - La auditoría de dependencias de producción (`npm audit --omit=dev`) está limpia. La auditoría que incluye herramientas de desarrollo todavía reporta `brace-expansion` dentro de la cadena de ESLint; forzar la versión corregida rompe ESLint. Actualizar esa cadena cuando sus paquetes publiquen rangos compatibles, sin usar `npm audit fix --force`.
 - Los límites de intentos se conservan en memoria y son adecuados para una sola instancia. Si el sitio se escala a varias réplicas, migrarlos a un almacén compartido como Redis.
+- La cláusula 7 de los términos inyecta el precio vigente de la hora extra mediante `section.title.startsWith('7.')`. Si se renumeran las cláusulas, actualizar ese prefijo.

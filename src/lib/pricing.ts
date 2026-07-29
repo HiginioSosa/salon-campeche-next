@@ -12,7 +12,20 @@ export interface PricingSnapshot {
 }
 
 export async function getPricingSnapshot(): Promise<PricingSnapshot> {
-  const storedPrices = await prisma.precioServicio.findMany()
+  let storedPrices: Awaited<
+    ReturnType<typeof prisma.precioServicio.findMany>
+  > = []
+  try {
+    storedPrices = await prisma.precioServicio.findMany()
+  } catch {
+    // Al compilar la imagen de Docker todavía no existe el archivo SQLite: el
+    // sitio se construye con el catálogo por defecto y toma los precios reales
+    // cuando el contenedor arranca con el volumen montado.
+    // eslint-disable-next-line no-console
+    console.warn(
+      '[pricing] Sin acceso a la base de datos; se usan los precios por defecto.'
+    )
+  }
   const prices = {
     ...defaultPriceMap,
     ...Object.fromEntries(storedPrices.map(item => [item.id, item.precio])),

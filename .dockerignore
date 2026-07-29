@@ -1,0 +1,35 @@
+# Todo lo que no debe entrar al contexto de compilación de la imagen.
+node_modules
+.next
+out
+build
+coverage
+
+.git
+.gitignore
+.github
+
+# Variables de entorno: en producción las inyecta Dokploy.
+.env
+.env.*
+!.env.example
+
+# Bases de datos locales. La de producción vive en el volumen /data.
+*.db
+*.db-journal
+prisma/*.db
+prisma/*.db-journal
+
+.vscode
+.idea
+.claude
+.codex-tmp
+docs
+*.md
+!README.md
+
+npm-debug.log*
+yarn-error.log*
+.DS_Store
+*.pem
+*.tsbuildinfo
