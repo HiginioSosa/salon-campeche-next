@@ -1,7 +1,10 @@
 // URL base del sitio. Configurable por entorno para no acoplar el dominio al código.
 // Definir NEXT_PUBLIC_SITE_URL en el entorno de despliegue (p.ej. https://tu-dominio.com).
+// Se usa || y no ??: al construir la imagen de Docker, un ARG declarado pero no
+// recibido deja la variable como cadena vacía en lugar de indefinida, y una URL
+// vacía rompe la compilación al resolver metadataBase.
 export const siteUrl = (
-  process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.saloncampeche.com'
+  process.env.NEXT_PUBLIC_SITE_URL?.trim() || 'https://www.saloncampeche.com'
 ).replace(/\/$/, '')
 
 // Información del negocio

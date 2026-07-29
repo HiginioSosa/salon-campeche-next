@@ -39,8 +39,10 @@ COPY . .
 # Next inserta las variables NEXT_PUBLIC_* en el bundle del navegador durante la
 # compilación, por lo que deben existir aquí y no solo al ejecutar. Si no se
 # pasan, el sitio usa los valores por defecto de src/lib/brand.ts.
-ARG NEXT_PUBLIC_SITE_URL
-ARG NEXT_PUBLIC_FACEBOOK_URL
+# Llevan valor por defecto porque un ARG declarado y no recibido deja la
+# variable como cadena vacía, no como indefinida.
+ARG NEXT_PUBLIC_SITE_URL=https://www.saloncampeche.com
+ARG NEXT_PUBLIC_FACEBOOK_URL=https://www.facebook.com/Saloncampeche
 ARG NEXT_PUBLIC_INSTAGRAM_URL
 ARG NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
 ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL \
