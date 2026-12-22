@@ -1,10 +1,12 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { signIn } from 'next-auth/react'
 import { Section, Card, CardContent, Button } from '@/components'
 
 export default function LoginPage() {
+  const router = useRouter()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -20,8 +22,14 @@ export default function LoginPage() {
       redirect: false,
     })
     setCargando(false)
-    if (res?.error) setError('Credenciales incorrectas')
-    else window.location.href = '/admin'
+    if (res?.error) {
+      setError('Credenciales incorrectas')
+      return
+    }
+    // `refresh` renueva también el layout raíz y lo que el router conserve de
+    // antes de iniciar sesión, como haría una recarga completa.
+    router.push('/admin')
+    router.refresh()
   }
 
   return (
