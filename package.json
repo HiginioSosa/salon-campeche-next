@@ -16,41 +16,42 @@
     "db:seed": "tsx prisma/seed.ts",
     "db:studio": "prisma studio"
   },
+  "engines": {
+    "node": ">=26 <27"
+  },
   "dependencies": {
-    "@prisma/client": "^6.19.3",
+    "@prisma/adapter-better-sqlite3": "^7.10.1",
+    "@prisma/client": "^7.10.1",
     "bcryptjs": "^3.0.3",
     "jspdf": "^4.2.1",
-    "lucide-react": "^1.16.0",
-    "next": "^16.2.12",
+    "lucide-react": "^1.94.0",
+    "next": "^16.5.3",
     "next-auth": "^5.0.0-beta.32",
-    "postcss": "^8.5.23",
-    "react": "^19.2.6",
-    "react-dom": "^19.2.6",
-    "resend": "^6.17.1",
-    "zod": "^4.4.3"
+    "postcss": "^8.5.35",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "resend": "^6.50.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3.3.5",
-    "@tailwindcss/postcss": "^4.3.0",
-    "@types/bcryptjs": "^2.4.6",
-    "@types/node": "^25.9.1",
-    "@types/react": "^19.2.15",
-    "@types/react-dom": "^19.2.3",
-    "autoprefixer": "^10.5.0",
-    "critters": "^0.0.23",
-    "dotenv": "^17.4.2",
-    "eslint": "^9.21.0",
-    "eslint-config-next": "^16.2.12",
-    "prettier": "^3.8.3",
-    "prisma": "^6.19.3",
-    "tailwindcss": "^4.3.0",
-    "tsx": "^4.23.0",
+    "@eslint/eslintrc": "^3.3.7",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "autoprefixer": "^10.7.1",
+    "dotenv": "^18.0.10",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.3",
+    "prettier": "^3.10.3",
+    "prisma": "^7.10.1",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
     "typescript": "^6.0.3",
-    "vitest": "^4.1.10"
+    "vitest": "^5.1.2"
   },
   "overrides": {
-    "dompurify": "3.4.12",
-    "postcss": "$postcss",
-    "sharp": "0.35.3"
+    "effect": "3.22.6",
+    "mysql2": "3.27.0"
   }
 }

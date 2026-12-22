@@ -6,10 +6,11 @@ set -e
 
 echo "[entrypoint] Aplicando migraciones pendientes..."
 node /app/prisma-cli/node_modules/prisma/build/index.js migrate deploy \
-  --schema /app/prisma/schema.prisma
+  --config /app/prisma.config.docker.mjs
 
 echo "[entrypoint] Verificando usuario administrador..."
-node scripts/seed-admin.mjs
+# El aviso silenciado solo indica que Node detecta por sí mismo que los .ts son ESM.
+node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/seed-admin.mjs
 
 echo "[entrypoint] Iniciando la aplicacion..."
 exec "$@"

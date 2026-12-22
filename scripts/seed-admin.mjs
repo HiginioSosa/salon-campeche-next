@@ -5,8 +5,9 @@
 //
 // Equivale a `prisma/seed.ts` pero sin tsx ni dotenv, que son dependencias de
 // desarrollo y no existen en la imagen de producción.
-import { PrismaClient } from '@prisma/client'
 import bcrypt from 'bcryptjs'
+import { crearAdaptador } from '../prisma/adapter.ts'
+import { PrismaClient } from '../src/generated/prisma/client.ts'
 
 const email = process.env.ADMIN_EMAIL
 const password = process.env.ADMIN_PASSWORD
@@ -19,7 +20,7 @@ if (!email || !password) {
   process.exit(0)
 }
 
-const prisma = new PrismaClient()
+const prisma = new PrismaClient({ adapter: crearAdaptador() })
 
 try {
   const passwordHash = await bcrypt.hash(password, 12)

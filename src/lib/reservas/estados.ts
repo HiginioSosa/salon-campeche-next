@@ -39,10 +39,7 @@ export function puedeTransicionar(
 }
 
 export type EstadoPublico =
-  | 'disponible'
-  | 'apartada'
-  | 'reservada'
-  | 'no-disponible'
+  'disponible' | 'apartada' | 'reservada' | 'no-disponible'
 
 /**
  * Traduce el estado interno de una reserva a lo que ve el público en el calendario.

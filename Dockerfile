@@ -5,8 +5,8 @@
 # Next detecta como necesarias.
 
 # ---------- Dependencias ----------
-FROM node:22-alpine AS deps
-# libc6-compat y openssl son requisitos de los motores de Prisma en Alpine.
+FROM node:26-alpine AS deps
+# libc6-compat y openssl son requisitos del motor de migraciones de Prisma.
 RUN apk add --no-cache libc6-compat openssl
 WORKDIR /app
 COPY package.json package-lock.json ./
@@ -16,21 +16,23 @@ RUN npm ci
 # Copiar node_modules/prisma desde el stage de compilación no basta: el CLI
 # necesita dependencias transitivas (@prisma/config, effect...) que el árbol de
 # producción no incluye. Se instala aislado, con la versión de package.json.
-FROM node:22-alpine AS migrator
+FROM node:26-alpine AS migrator
 RUN apk add --no-cache libc6-compat openssl
 WORKDIR /migrator
-# El manifiesto se copia con otro nombre a propósito: si npm lo encuentra en el
-# directorio de instalación intenta resolver el bloque `overrides` (que usa la
-# referencia $postcss) y falla. Aquí solo se usa para leer la versión.
+# El manifiesto se copia fuera del directorio de instalación para que npm no
+# instale toda la aplicación. Aquí solo se usa para leer la versión y los
+# `overrides`, que corrigen dependencias vulnerables del propio CLI.
 COPY package.json /tmp/app-package.json
 # No eliminar motores de @prisma/engines para ahorrar espacio: si falta alguno,
 # el CLI intenta descargarlo al arrancar y falla porque el contenedor corre como
 # usuario sin permisos de escritura.
-RUN PRISMA_VERSION=$(node -p "require('/tmp/app-package.json').devDependencies.prisma.replace(/[^0-9.]/g,'')") \
-    && npm install --no-save --omit=optional prisma@$PRISMA_VERSION
+RUN node -e "const { devDependencies, overrides } = require('/tmp/app-package.json'); \
+      const prisma = devDependencies.prisma.replace(/[^0-9.]/g, ''); \
+      require('fs').writeFileSync('package.json', JSON.stringify({ private: true, dependencies: { prisma }, overrides }))" \
+    && npm install --omit=optional
 
 # ---------- Compilación ----------
-FROM node:22-alpine AS builder
+FROM node:26-alpine AS builder
 RUN apk add --no-cache libc6-compat openssl
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
@@ -55,7 +57,7 @@ RUN npx prisma generate
 RUN npm run build
 
 # ---------- Ejecución ----------
-FROM node:22-alpine AS runner
+FROM node:26-alpine AS runner
 RUN apk add --no-cache openssl
 WORKDIR /app
 
@@ -70,18 +72,24 @@ COPY --from=builder /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
-# Esquema y migraciones. No se copia prisma.config.ts a propósito: carga dotenv
-# y TypeScript, que no existen aquí. El entrypoint pasa --schema explícitamente.
+# Esquema, migraciones y adaptador de SQLite. No se copia prisma.config.ts a
+# propósito: carga dotenv y `prisma/config`, que no se pueden resolver aquí. El
+# entrypoint usa prisma.config.docker.mjs.
 COPY --from=builder /app/prisma ./prisma
+COPY prisma.config.docker.mjs ./
 
-# Cliente de Prisma generado. Suele venir en el paquete standalone, pero se
-# copia explícitamente porque el rastreo de dependencias de Next a veces omite
-# los binarios del motor de consultas.
+# Todo lo que necesita scripts/seed-admin.mjs. Next empaqueta estas dependencias
+# dentro de los chunks del servidor, así que no quedan disponibles como paquetes
+# sueltos. bindings y file-uri-to-path cargan el binario de better-sqlite3.
+COPY --from=builder /app/src/generated/prisma ./src/generated/prisma
 COPY --from=builder --chown=nextjs:nodejs /app/node_modules/@prisma/client ./node_modules/@prisma/client
-COPY --from=builder --chown=nextjs:nodejs /app/node_modules/.prisma ./node_modules/.prisma
-
-# bcryptjs lo usa scripts/seed-admin.mjs. Next lo empaqueta dentro de los chunks
-# del servidor, así que no queda disponible como paquete suelto.
+COPY --from=builder --chown=nextjs:nodejs /app/node_modules/@prisma/client-runtime-utils ./node_modules/@prisma/client-runtime-utils
+COPY --from=builder --chown=nextjs:nodejs /app/node_modules/@prisma/adapter-better-sqlite3 ./node_modules/@prisma/adapter-better-sqlite3
+COPY --from=builder --chown=nextjs:nodejs /app/node_modules/@prisma/driver-adapter-utils ./node_modules/@prisma/driver-adapter-utils
+COPY --from=builder --chown=nextjs:nodejs /app/node_modules/@prisma/debug ./node_modules/@prisma/debug
+COPY --from=builder --chown=nextjs:nodejs /app/node_modules/better-sqlite3 ./node_modules/better-sqlite3
+COPY --from=builder --chown=nextjs:nodejs /app/node_modules/bindings ./node_modules/bindings
+COPY --from=builder --chown=nextjs:nodejs /app/node_modules/file-uri-to-path ./node_modules/file-uri-to-path
 COPY --from=builder --chown=nextjs:nodejs /app/node_modules/bcryptjs ./node_modules/bcryptjs
 
 # CLI aislado para aplicar migraciones al arrancar.

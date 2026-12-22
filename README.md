@@ -15,8 +15,8 @@ Sitio público y panel privado de Salón Campeche, desarrollado con Next.js 16, 
 
 ## Requisitos
 
-- Node.js 20 o superior.
-- npm 10 o superior.
+- Node.js 26.
+- npm 11.
 
 ## Configuración local
 
@@ -63,6 +63,8 @@ DATABASE_URL=file:/data/salon-campeche.db
 
 Monta un volumen persistente en `/data`. El contenedor aplica las migraciones al arrancar, así que no hay que ejecutar `npm run db:deploy` a mano. Haz copias de seguridad periódicas del archivo SQLite y prueba su restauración.
 
+Prisma se conecta a SQLite mediante `@prisma/adapter-better-sqlite3`. `prisma/database-url.ts` resuelve las rutas relativas desde la carpeta `prisma/`, tanto para el CLI como para la aplicación, y `prisma/adapter.ts` guarda las fechas como enteros en milisegundos (`unixepoch-ms`). No cambies ese formato: las fechas existentes dejarían de compararse bien con las nuevas.
+
 En un proyecto existente que todavía use `file:./prisma/dev.db`, Prisma puede haber creado `prisma/prisma/dev.db`. No cambies la ruta en producción sin mover o respaldar primero el archivo correcto.
 
 ### Despliegue con Docker (Dokploy)
@@ -72,8 +74,8 @@ El `Dockerfile` compila en varias etapas y produce una imagen que se ejecuta com
 Detalles que conviene conocer antes de tocar el `Dockerfile`:
 
 - El CLI de Prisma se instala en una etapa aparte (`migrator`) y vive en `/app/prisma-cli`. Copiar `node_modules/prisma` desde la etapa de compilación no funciona: el CLI necesita dependencias transitivas que el árbol de producción no incluye. Tampoco se pueden borrar motores de `@prisma/engines` para ahorrar espacio, porque el CLI intenta descargar el que falte y el contenedor no tiene permisos de escritura.
-- `prisma.config.ts` no se copia a la imagen porque carga `dotenv` y TypeScript. Por eso el entrypoint pasa `--schema` de forma explícita.
-- `bcryptjs` se copia por separado: Next lo empaqueta dentro de los chunks del servidor y no queda disponible como paquete suelto para `scripts/seed-admin.mjs`.
+- `prisma.config.ts` no se copia a la imagen porque carga `dotenv` y `prisma/config`. El entrypoint usa `prisma.config.docker.mjs`, que no tiene dependencias.
+- El cliente de Prisma generado, el adaptador de SQLite y `bcryptjs` se copian por separado: Next los empaqueta dentro de los chunks del servidor y no quedan disponibles como paquetes sueltos para `scripts/seed-admin.mjs`. Node ejecuta directamente el TypeScript del cliente generado.
 - Las variables `NEXT_PUBLIC_*` se insertan en el bundle del navegador durante la compilación, por lo que se declaran como `ARG`. Si no se pasan, el sitio usa los valores por defecto de `src/lib/brand.ts`.
 
 Prueba local de la imagen:

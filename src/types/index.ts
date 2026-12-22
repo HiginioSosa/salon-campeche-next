@@ -6,12 +6,7 @@ export interface Service {
   price: number
   unit?: string
   category:
-    | 'venue'
-    | 'decoration'
-    | 'entertainment'
-    | 'food'
-    | 'staff'
-    | 'equipment'
+    'venue' | 'decoration' | 'entertainment' | 'food' | 'staff' | 'equipment'
   isOptional?: boolean
   maxQuantity?: number
   dependencies?: string[] // IDs de servicios que dependen de este

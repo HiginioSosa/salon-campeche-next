@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs'
 import { prisma } from '@/lib/db'
-import type { UsuarioAdmin } from '@prisma/client'
+import type { UsuarioAdmin } from '@/generated/prisma/client'
 
 /**
  * Valida email + contraseña contra el usuario admin. Módulo aislado de NextAuth

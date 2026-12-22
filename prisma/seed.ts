@@ -1,12 +1,13 @@
 import { config } from 'dotenv'
-import { PrismaClient } from '@prisma/client'
 import bcrypt from 'bcryptjs'
+import { PrismaClient } from '../src/generated/prisma/client'
+import { crearAdaptador } from './adapter'
 
 // Cargar variables (DATABASE_URL en .env; ADMIN_* en .env.local).
 config({ path: '.env' })
 config({ path: '.env.local' })
 
-const prisma = new PrismaClient()
+const prisma = new PrismaClient({ adapter: crearAdaptador() })
 
 async function main() {
   const email = process.env.ADMIN_EMAIL

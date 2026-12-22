@@ -57,7 +57,6 @@ const nextConfig: NextConfig = {
 
   // Configuración experimental para mejor performance
   experimental: {
-    optimizeCss: true,
     scrollRestoration: true,
   },
 
