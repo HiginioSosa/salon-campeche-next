@@ -1,6 +1,6 @@
 import { Prisma, type Reserva } from '@/generated/prisma/client'
 import { prisma } from '@/lib/db'
-import { hoyISO } from '@/lib/fechas'
+import { finDelDia, hoyISO } from '@/lib/fechas'
 import {
   fechaEventoSchema,
   solicitudSchema,
@@ -82,11 +82,10 @@ export function autorizar(
   id: string,
   opts?: { diasApartado?: number }
 ): Promise<Reserva> {
-  const dias = opts?.diasApartado ?? DIAS_APARTADO
-  const expiraEn = new Date()
-  expiraEn.setDate(expiraEn.getDate() + dias)
-  expiraEn.setHours(23, 59, 59, 999)
-  return transicionar(id, 'EN_ESPERA', { autorizadaEn: new Date(), expiraEn })
+  return transicionar(id, 'EN_ESPERA', {
+    autorizadaEn: new Date(),
+    expiraEn: finDelDia(opts?.diasApartado ?? DIAS_APARTADO),
+  })
 }
 
 export function rechazar(id: string): Promise<Reserva> {
@@ -148,9 +147,6 @@ export async function crearReservaManual(
   const d = solicitudSchema.parse(input)
   await liberarExpiradaDeFecha(d.fecha)
   const ahora = new Date()
-  const expiraEn = new Date()
-  expiraEn.setDate(expiraEn.getDate() + DIAS_APARTADO)
-  expiraEn.setHours(23, 59, 59, 999)
   try {
     return await prisma.reserva.create({
       data: {
@@ -165,7 +161,8 @@ export async function crearReservaManual(
         mensajeCliente: d.mensajeCliente || null,
         solicitadaEn: ahora,
         autorizadaEn: ahora,
-        expiraEn: input.estado === 'EN_ESPERA' ? expiraEn : null,
+        expiraEn:
+          input.estado === 'EN_ESPERA' ? finDelDia(DIAS_APARTADO) : null,
         confirmadaEn: input.estado === 'CONFIRMADA' ? ahora : null,
         anticipoRecibidoEn: input.estado === 'CONFIRMADA' ? ahora : null,
       },

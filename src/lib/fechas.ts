@@ -27,3 +27,22 @@ export const mesEnCurso = (): { anio: number; mes: number } => {
 /** Día (d/m/aaaa) al que corresponde un instante en el salón. */
 export const formatearDia = (instante: Date | string): string =>
   new Date(instante).toLocaleDateString('es-MX', { timeZone: ZONA_NEGOCIO })
+
+/**
+ * Último instante (23:59:59.999) del día del salón que llega `dias` después de
+ * hoy, sin importar la hora actual ni la zona horaria del proceso.
+ */
+export const finDelDia = (dias: number): Date => {
+  const [anio, mes, dia] = hoyISO().split('-').map(Number)
+  const destino = new Date(Date.UTC(anio, mes - 1, dia + dias, 12))
+  const desfase = new Intl.DateTimeFormat('en-US', {
+    timeZone: ZONA_NEGOCIO,
+    timeZoneName: 'longOffset',
+  })
+    .formatToParts(destino)
+    .find(part => part.type === 'timeZoneName')
+    ?.value.replace('GMT', '')
+  return new Date(
+    `${destino.toISOString().slice(0, 10)}T23:59:59.999${desfase || 'Z'}`
+  )
+}

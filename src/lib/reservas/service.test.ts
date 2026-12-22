@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { prisma } from '@/lib/db'
 import {
   crearSolicitud,
@@ -134,6 +134,93 @@ describe('transiciones de admin', () => {
     expect(nueva.estado).toBe('SOLICITADA')
     const viejo = await prisma.reserva.findUnique({ where: { id: s.id } })
     expect(viejo?.estado).toBe('EXPIRADA')
+  })
+})
+
+describe('caducidad del apartado', () => {
+  // Fecha fija: el reloj también lo es y solo se admiten eventos a dos años vista.
+  const solicitud = { ...input, fecha: '2027-09-10' }
+
+  /** Fija el reloj en una hora de la Ciudad de México. */
+  const reloj = (hora: string) => vi.setSystemTime(`${hora}-06:00`)
+
+  const estadoDeLaFecha = async () =>
+    (await disponibilidadMes(2027, 9)).find(d => d.fecha === solicitud.fecha)
+      ?.estado ?? 'disponible'
+
+  /** Las dos formas de crear un apartado; ambas usan los 5 días por defecto. */
+  const apartar = {
+    autorizar: async () => autorizar((await crearSolicitud(solicitud)).id),
+    crearReservaManual: () =>
+      crearReservaManual({ ...solicitud, estado: 'EN_ESPERA' }),
+  }
+
+  const casos = [
+    ['10:00', '2027-03-10T10:00:00', '2027-03-15'],
+    ['17:59', '2027-03-10T17:59:00', '2027-03-15'],
+    ['18:01', '2027-03-10T18:01:00', '2027-03-15'],
+    ['23:59', '2027-03-10T23:59:00', '2027-03-15'],
+    ['00:00', '2027-03-11T00:00:00', '2027-03-16'],
+    ['fin de mes', '2027-02-26T18:01:00', '2027-03-03'],
+    ['fin de año', '2026-12-29T23:59:00', '2027-01-03'],
+  ]
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  describe.each(['autorizar', 'crearReservaManual'] as const)('%s', forma => {
+    it.each(casos)(
+      'a las %s (%s) vence al terminar el %s en el salón',
+      async (_caso, ahora, dia) => {
+        reloj(ahora)
+        const r = await apartar[forma]()
+        expect(r.estado).toBe('EN_ESPERA')
+        expect(r.expiraEn).toEqual(new Date(`${dia}T23:59:59.999-06:00`))
+      }
+    )
+  })
+
+  it('ocupa la fecha hasta el último instante y después la libera', async () => {
+    reloj('2027-03-10T18:01:00')
+    const apartado = await apartar.autorizar()
+
+    for (const hora of ['23:58:59.999', '23:59:59.999']) {
+      reloj(`2027-03-15T${hora}`)
+      expect(await estadoDeLaFecha()).toBe('apartada')
+      await expect(crearSolicitud(solicitud)).rejects.toBeInstanceOf(
+        FechaNoDisponibleError
+      )
+    }
+
+    for (const hora of ['00:00:00.000', '00:00:59.999']) {
+      reloj(`2027-03-16T${hora}`)
+      expect(await estadoDeLaFecha()).toBe('disponible')
+    }
+    await expect(crearSolicitud(solicitud)).resolves.toMatchObject({
+      estado: 'SOLICITADA',
+    })
+    expect(
+      await prisma.reserva.findUnique({ where: { id: apartado.id } })
+    ).toMatchObject({ estado: 'EXPIRADA' })
+  })
+
+  it('respeta el valor guardado de los apartados existentes', async () => {
+    reloj('2027-03-10T10:00:00')
+    const apartado = await apartar.autorizar()
+    const expiraEn = new Date('2027-03-15T23:59:59.999Z')
+    await prisma.reserva.update({
+      where: { id: apartado.id },
+      data: { expiraEn },
+    })
+    reloj('2027-03-15T17:59:59.999')
+    expect(await estadoDeLaFecha()).toBe('apartada')
+    reloj('2027-03-15T18:00:00')
+    expect(await estadoDeLaFecha()).toBe('disponible')
   })
 })
 
