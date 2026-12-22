@@ -1,5 +1,6 @@
-import { Prisma, type Reserva } from '@prisma/client'
+import { Prisma, type Reserva } from '@/generated/prisma/client'
 import { prisma } from '@/lib/db'
+import { hoyISO } from '@/lib/fechas'
 import {
   fechaEventoSchema,
   solicitudSchema,
@@ -205,12 +206,10 @@ export function listarSolicitudesPendientes(): Promise<Reserva[]> {
 
 /** Reservas activas de hoy en adelante (para la agenda del panel). */
 export function listarActivasFuturas(): Promise<Reserva[]> {
-  const hoy = new Date()
-  const hoyISO = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`
   return prisma.reserva.findMany({
     where: {
       estado: { in: ['EN_ESPERA', 'CONFIRMADA', 'BLOQUEADA'] },
-      fecha: { gte: hoyISO },
+      fecha: { gte: hoyISO() },
     },
     orderBy: { fecha: 'asc' },
   })

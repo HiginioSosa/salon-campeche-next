@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { MapPin, Phone, Mail, Clock } from 'lucide-react'
 import { businessInfo } from '@/lib/brand'
+import { mesEnCurso } from '@/lib/fechas'
 import Image from 'next/image'
 import { Facebook, Instagram } from '../ui/Icons'
 import { usePricing } from '@/components/pricing/PricingProvider'
@@ -33,7 +34,7 @@ const footerNavigation = {
 
 export default function Footer() {
   const { prices } = usePricing()
-  const currentYear = new Date().getFullYear()
+  const currentYear = mesEnCurso().anio
 
   return (
     <footer className='bg-gray-900/50 border-t border-gray-800'>

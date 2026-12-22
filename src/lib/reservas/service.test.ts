@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { prisma } from '@/lib/db'
 import {
   crearSolicitud,
@@ -9,6 +9,7 @@ import {
   bloquearFecha,
   crearReservaManual,
   disponibilidadMes,
+  listarActivasFuturas,
   listarSolicitudesPendientes,
   reservasDelMes,
 } from './service'
@@ -137,6 +138,25 @@ describe('transiciones de admin', () => {
 })
 
 describe('lecturas', () => {
+  it('listarActivasFuturas incluye la reserva de hoy hasta la medianoche del salón', async () => {
+    await prisma.reserva.createMany({
+      data: ['2026-12-30', '2026-12-31', '2027-01-01'].map(fecha => ({
+        ...input,
+        fecha,
+        estado: 'CONFIRMADA',
+      })),
+    })
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try {
+      // 20:00 del 31 de diciembre en el salón; en UTC ya es 1 de enero.
+      vi.setSystemTime('2027-01-01T02:00:00.000Z')
+      const fechas = (await listarActivasFuturas()).map(r => r.fecha)
+      expect(fechas).toEqual(['2026-12-31', '2027-01-01'])
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('disponibilidadMes marca una fecha CONFIRMADA como reservada', async () => {
     const s = await crearSolicitud({ ...input, fecha: testDate(9, 10) })
     await autorizar(s.id)

@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { Card, CardContent, Button } from '@/components'
+import { formatearDia } from '@/lib/fechas'
 import {
   autorizarAction,
   rechazarAction,
@@ -104,7 +105,7 @@ export default function ReservaCard({ r }: { r: ReservaVista }) {
           </p>
           {r.estado === 'EN_ESPERA' && r.expiraEn && (
             <p className='text-yellow-400'>
-              ⏳ Expira: {new Date(r.expiraEn).toLocaleDateString('es-MX')}
+              ⏳ Expira: {formatearDia(r.expiraEn)}
             </p>
           )}
           {r.anticipoMonto != null && (

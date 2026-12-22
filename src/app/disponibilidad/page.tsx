@@ -8,6 +8,7 @@ import {
   CardContent,
 } from '@/components'
 import { businessInfo } from '@/lib/brand'
+import { mesEnCurso } from '@/lib/fechas'
 import { disponibilidadMes } from '@/lib/reservas/service'
 import CalendarioDisponibilidad from './CalendarioDisponibilidad'
 
@@ -15,9 +16,7 @@ import CalendarioDisponibilidad from './CalendarioDisponibilidad'
 export const dynamic = 'force-dynamic'
 
 export default async function AvailabilityPage() {
-  const hoy = new Date()
-  const anio = hoy.getFullYear()
-  const mes = hoy.getMonth() + 1
+  const { anio, mes } = mesEnCurso()
   const dias = await disponibilidadMes(anio, mes)
   const wa = `https://wa.me/52${businessInfo.contact.whatsapp.replace(/\D/g, '')}`
 

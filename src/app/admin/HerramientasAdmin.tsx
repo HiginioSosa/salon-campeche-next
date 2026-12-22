@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { Card, CardContent, Button, Modal } from '@/components'
-import { getTodayLocalISO } from '@/lib/validators'
+import { hoyISO } from '@/lib/fechas'
 import { crearManualAction, bloquearAction } from './actions'
 
 const tiposEvento = [
@@ -130,7 +130,7 @@ export default function HerramientasAdmin() {
                   aria-label='Fecha del evento'
                   className='input-custom mt-1 w-full'
                   type='date'
-                  min={getTodayLocalISO()}
+                  min={hoyISO()}
                   value={m.fecha}
                   onChange={e => setM({ ...m, fecha: e.target.value })}
                   required
@@ -268,7 +268,7 @@ export default function HerramientasAdmin() {
                   aria-label='Fecha a bloquear'
                   className='input-custom mt-1 w-full'
                   type='date'
-                  min={getTodayLocalISO()}
+                  min={hoyISO()}
                   value={b.fecha}
                   onChange={e => setB({ ...b, fecha: e.target.value })}
                   required

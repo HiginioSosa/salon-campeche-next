@@ -3,12 +3,12 @@
 import { useState, useEffect, useCallback, useId } from 'react'
 import { Calendar, Users, AlertCircle, CheckCircle } from 'lucide-react'
 import { Card, CardContent } from '@/components'
+import { hoyISO } from '@/lib/fechas'
 import { calculateTablesNeeded } from '@/lib/services'
 import { usePricing } from '@/components/pricing/PricingProvider'
 import {
   validateQuoteForm,
   generateSmartRecommendations,
-  getTodayLocalISO,
 } from '@/lib/validators'
 import type { Quote, QuoteItem } from '@/types'
 
@@ -305,7 +305,7 @@ export default function QuoteCalculator({
                   value={state.eventDate}
                   onChange={e => updateState({ eventDate: e.target.value })}
                   className='input-custom w-full pl-10'
-                  min={getTodayLocalISO()}
+                  min={hoyISO()}
                 />
               </div>
             </div>

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { hoyISO } from '@/lib/fechas'
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -24,20 +25,8 @@ const fechaISOValida = (value: string): boolean => {
   )
 }
 
-const fechaHoyMexico = (): string => {
-  const parts = new Intl.DateTimeFormat('es-MX', {
-    timeZone: 'America/Mexico_City',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(new Date())
-  const get = (type: Intl.DateTimeFormatPartTypes) =>
-    parts.find(part => part.type === type)?.value ?? ''
-  return `${get('year')}-${get('month')}-${get('day')}`
-}
-
 const fechaMaxima = (): string => {
-  const [year, month, day] = fechaHoyMexico().split('-').map(Number)
+  const [year, month, day] = hoyISO().split('-').map(Number)
   const targetYear = year + 2
   const lastDay = new Date(Date.UTC(targetYear, month, 0)).getUTCDate()
   return `${targetYear}-${String(month).padStart(2, '0')}-${String(Math.min(day, lastDay)).padStart(2, '0')}`
@@ -46,10 +35,7 @@ const fechaMaxima = (): string => {
 export const fechaEventoSchema = z
   .string()
   .refine(fechaISOValida, 'Fecha inválida')
-  .refine(
-    value => value >= fechaHoyMexico(),
-    'La fecha no puede estar en el pasado'
-  )
+  .refine(value => value >= hoyISO(), 'La fecha no puede estar en el pasado')
   .refine(value => value <= fechaMaxima(), 'La fecha no puede superar dos años')
 
 export const solicitudSchema = z.object({

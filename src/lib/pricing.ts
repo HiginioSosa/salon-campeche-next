@@ -12,9 +12,8 @@ export interface PricingSnapshot {
 }
 
 export async function getPricingSnapshot(): Promise<PricingSnapshot> {
-  let storedPrices: Awaited<
-    ReturnType<typeof prisma.precioServicio.findMany>
-  > = []
+  let storedPrices: Awaited<ReturnType<typeof prisma.precioServicio.findMany>> =
+    []
   try {
     storedPrices = await prisma.precioServicio.findMany()
   } catch {

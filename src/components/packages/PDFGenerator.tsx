@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import type { Quote } from '@/types'
 import { businessInfo } from '@/lib/brand'
+import { formatearDia, hoyISO } from '@/lib/fechas'
 import { usePricing } from '@/components/pricing/PricingProvider'
 
 interface PDFGeneratorProps {
@@ -136,7 +137,7 @@ export const generateQuotePDF = async ({
     `Tipo de evento: ${eventType}`,
     `Número de invitados: ${quote.guestCount} personas`,
     `Fecha del evento: ${quote.eventDate || 'Por definir'}`,
-    `Fecha de cotización: ${new Date().toLocaleDateString('es-MX')}`,
+    `Fecha de cotización: ${formatearDia(new Date())}`,
   ]
 
   eventInfo.forEach((info, index) => {
@@ -447,7 +448,7 @@ export const generateQuotePDF = async ({
   }
 
   // Generar nombre del archivo
-  const fileName = `Cotizacion_${businessInfo.name.replace(' ', '_')}_${eventType.replace(' ', '_')}_${new Date().toISOString().split('T')[0]}.pdf`
+  const fileName = `Cotizacion_${businessInfo.name.replace(' ', '_')}_${eventType.replace(' ', '_')}_${hoyISO()}.pdf`
 
   // Descargar el PDF
   doc.save(fileName)

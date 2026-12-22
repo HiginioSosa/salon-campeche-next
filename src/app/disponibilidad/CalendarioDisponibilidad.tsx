@@ -3,7 +3,7 @@
 import { useState, useCallback } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Card, CardContent, Modal } from '@/components'
-import { getTodayLocalISO } from '@/lib/validators'
+import { hoyISO } from '@/lib/fechas'
 import type { DisponibilidadDia } from '@/lib/reservas/service'
 import SolicitudForm from './SolicitudForm'
 
@@ -44,7 +44,7 @@ export default function CalendarioDisponibilidad({
   const [mes, setMes] = useState(mesInicial) // 1-12
   const [mapa, setMapa] = useState(aMapa(diasIniciales))
   const [fechaSel, setFechaSel] = useState<string | null>(null)
-  const hoyISO = getTodayLocalISO()
+  const hoy = hoyISO()
 
   // Cambia de mes y recarga su disponibilidad (fetch en el handler, no en un efecto).
   const irAMes = useCallback(async (a: number, m: number) => {
@@ -69,8 +69,8 @@ export default function CalendarioDisponibilidad({
   for (let d = 1; d <= diasEnMes; d++) {
     const fecha = `${anio}-${String(mes).padStart(2, '0')}-${String(d).padStart(2, '0')}`
     const estado = mapa[fecha] // undefined = disponible
-    const esPasada = fecha < hoyISO
-    const esHoy = fecha === hoyISO
+    const esPasada = fecha < hoy
+    const esHoy = fecha === hoy
     const disponible = !estado && !esPasada
 
     let clases =

@@ -12,7 +12,7 @@ import {
 } from 'lucide-react'
 import { Section, Button, Card, CardContent } from '@/components'
 import { businessInfo } from '@/lib/brand'
-import { getTodayLocalISO } from '@/lib/validators'
+import { hoyISO } from '@/lib/fechas'
 
 export default function ContactCTA() {
   const [formData, setFormData] = useState({
@@ -224,7 +224,7 @@ export default function ContactCTA() {
                       value={formData.eventDate}
                       onChange={handleInputChange}
                       className='input-custom w-full'
-                      min={getTodayLocalISO()}
+                      min={hoyISO()}
                     />
                   </div>
                 </div>

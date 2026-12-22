@@ -1,4 +1,5 @@
 import type { ValidationError, FormValidation } from '@/types'
+import { hoyISO } from './fechas'
 
 // Convierte una cadena 'YYYY-MM-DD' (valor de un <input type="date">) a un Date
 // en medianoche LOCAL. Evita el desfase de zona horaria de `new Date('YYYY-MM-DD')`,
@@ -8,22 +9,8 @@ export const parseLocalDate = (dateStr: string): Date => {
   return new Date(year, (month ?? 1) - 1, day ?? 1)
 }
 
-// Fecha de hoy normalizada a medianoche local (para comparaciones de solo-fecha).
-export const startOfToday = (): Date => {
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-  return today
-}
-
-// Fecha de hoy en formato 'YYYY-MM-DD' usando la zona horaria local
-// (para el atributo `min` de los <input type="date">).
-export const getTodayLocalISO = (): string => {
-  const today = new Date()
-  const year = today.getFullYear()
-  const month = String(today.getMonth() + 1).padStart(2, '0')
-  const day = String(today.getDate()).padStart(2, '0')
-  return `${year}-${month}-${day}`
-}
+// Medianoche local del día de hoy en el salón, comparable con `parseLocalDate`.
+export const startOfToday = (): Date => parseLocalDate(hoyISO())
 
 export interface QuoteFormData {
   guestCount: number
@@ -337,7 +324,7 @@ export const generateSmartRecommendations = (
   }
 
   // Recomendaciones de temporada
-  const eventDate = data.eventDate ? new Date(data.eventDate) : null
+  const eventDate = data.eventDate ? parseLocalDate(data.eventDate) : null
   if (eventDate) {
     const month = eventDate.getMonth()
     if (month >= 11 || month <= 1) {

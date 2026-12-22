@@ -28,7 +28,7 @@ import {
   Instagram,
 } from '@/components'
 import { businessInfo } from '@/lib/brand'
-import { getTodayLocalISO } from '@/lib/validators'
+import { hoyISO } from '@/lib/fechas'
 
 const eventTypes = [
   'Boda',
@@ -431,7 +431,7 @@ ${formData.message}
                           value={formData.eventDate}
                           onChange={handleInputChange}
                           className='input-custom w-full pl-10'
-                          min={getTodayLocalISO()}
+                          min={hoyISO()}
                         />
                       </div>
                     </div>

@@ -10,11 +10,10 @@ import AgendaMes from '../AgendaMes'
 import { aVista } from '../vista'
 import PriceManager from '../PriceManager'
 import { getAdminPriceCatalog } from '@/lib/pricing'
+import { mesEnCurso } from '@/lib/fechas'
 
 export default async function AdminPage() {
-  const ahora = new Date()
-  const anioActual = ahora.getFullYear()
-  const mesActual = ahora.getMonth() + 1
+  const { anio: anioActual, mes: mesActual } = mesEnCurso()
   const [pendientes, activas, delMes, priceCatalog] = await Promise.all([
     listarSolicitudesPendientes(),
     listarActivasFuturas(),

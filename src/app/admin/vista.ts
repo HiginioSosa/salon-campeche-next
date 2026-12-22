@@ -1,4 +1,4 @@
-import type { Reserva } from '@prisma/client'
+import type { Reserva } from '@/generated/prisma/client'
 import type { ReservaVista } from './ReservaCard'
 
 /** Convierte una fila de Prisma en la vista serializable que consume ReservaCard. */

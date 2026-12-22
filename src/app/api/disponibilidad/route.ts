@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { mesEnCurso } from '@/lib/fechas'
 import { disponibilidadMes } from '@/lib/reservas/service'
 
 // Disponibilidad pública de un mes (solo días ocupados). No expone datos de clientes.
 export async function GET(req: NextRequest) {
   const anio = Number(req.nextUrl.searchParams.get('anio'))
   const mes = Number(req.nextUrl.searchParams.get('mes'))
-  const currentYear = new Date().getFullYear()
+  const currentYear = mesEnCurso().anio
   if (
     !Number.isInteger(anio) ||
     !Number.isInteger(mes) ||
